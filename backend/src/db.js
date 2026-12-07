@@ -23,8 +23,10 @@ export const storageMode = supabase ? 'supabase' : 'local';
 const dataFile = name => new URL(`./data/${name}.json`, import.meta.url);
 const readJson = async name => JSON.parse(await readFile(dataFile(name), 'utf8'));
 
-async function fromSupabase(table, orderBy) {
-  const { data, error } = await supabase.from(table).select('*').order(orderBy, { ascending: true });
+async function fromSupabase(table, orderBy, thenBy) {
+  let query = supabase.from(table).select('*').order(orderBy, { ascending: true });
+  if (thenBy) query = query.order(thenBy, { ascending: true });
+  const { data, error } = await query;
   if (error) throw error;
   return data;
 }
@@ -45,7 +47,7 @@ export async function checkConnection() {
 }
 
 export async function getProjects() {
-  return supabase ? fromSupabase('projects', 'id') : readJson('projects');
+  return supabase ? fromSupabase('projects', 'sort_order', 'id') : readJson('projects');
 }
 
 export async function getSkills() {

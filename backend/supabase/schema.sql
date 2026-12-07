@@ -34,9 +34,7 @@ alter table contact_messages enable row level security;
 insert into projects (title, description, technologies)
 select * from (values
   ('Breast Cancer Detection (ML)', 'A comparative study of machine-learning models with a web-based implementation.', '{Python,TensorFlow,React}'::text[]),
-  ('ShareMeal', 'A food donation and distribution platform designed to connect communities.', '{React,Node.js,PostgreSQL}'::text[]),
-  ('Data Analysis Dashboard', 'Exploratory data analysis and visualization of real-world datasets.', '{Python,Pandas,Matplotlib}'::text[]),
-  ('Personal Portfolio', 'A responsive portfolio with a premium dark interface.', '{Next.js,TypeScript,Express}'::text[])
+  ('ShareMeal', 'A food donation and distribution platform designed to connect communities.', '{React,Node.js,PostgreSQL}'::text[])
 ) as seed(title, description, technologies)
 where not exists (select 1 from projects);
 
@@ -54,6 +52,7 @@ select * from (values
   ('Next.js', 'Frontend'),
   ('Angular', 'Frontend'),
   ('React Native', 'Frontend'),
+  ('Vue.js', 'Frontend'),
   ('Node.js', 'Backend'),
   ('Express', 'Backend'),
   ('Django', 'Backend'),
@@ -68,7 +67,8 @@ select * from (values
   ('PyTorch', 'ML & Research'),
   ('Git/GitHub', 'Tools'),
   ('VS Code', 'Tools'),
-  ('npm', 'Tools'),
+  ('Linux', 'Tools'),
+  ('Docker', 'Tools'),
   ('Postman', 'Tools'),
   ('Vercel/Netlify', 'Tools')
 ) as seed(name, category)
@@ -86,6 +86,104 @@ insert into skills (name, category)
 select seed.name, seed.category from (values
   ('Express', 'Backend'),
   ('.NET', 'Backend'),
-  ('Spring Boot', 'Backend')
+  ('Spring Boot', 'Backend'),
+  ('Vue.js', 'Frontend'),
+  ('Linux', 'Tools'),
+  ('Docker', 'Tools')
 ) as seed(name, category)
 where not exists (select 1 from skills s where s.name = seed.name);
+
+-- npm was removed from Tools
+delete from skills where name = 'npm';
+
+-- Project screenshots and display order (lower sort_order shows first)
+alter table projects add column if not exists image_url text;
+alter table projects add column if not exists sort_order int not null default 100;
+
+insert into projects (title, description, technologies, image_url, sort_order)
+select 'Smart Commute Dhaka', 'A commuter web app for Dhaka: find the right bus across 196 routes and 323 stops, share rides with people going your way, and keep fares and trips in one place, with a live map and Bangla/English support.', '{}'::text[], '/projects/smart-commute.png', 0
+where not exists (select 1 from projects where title = 'Smart Commute Dhaka');
+
+-- ShareMeal gets its screenshot and moves to second place (only once, so later edits stick)
+update projects set image_url = '/projects/sharemeal.png', sort_order = 1
+where title = 'ShareMeal' and image_url is null;
+
+-- JobFinder, shown third
+insert into projects (title, description, technologies, image_url, sort_order)
+select 'JobFinder', 'A job portal for Bangladesh: browse the latest job circulars from top companies, search by keyword and location, explore popular job categories, and read career tips.', '{}'::text[], '/projects/jobfinder.png', 2
+where not exists (select 1 from projects where title = 'JobFinder');
+
+-- Plant Disease Detection, shown fourth
+insert into projects (title, description, technologies, image_url, sort_order)
+select 'Plant Disease Detection (ML)', 'A comparative study of a custom CNN and ResNet50 (transfer learning) against Random Forest, AdaBoost and KNN for leaf-disease classification on the PlantVillage dataset: 54,305 images, 38 classes, 98.22% best test accuracy with ResNet50.', '{"CNN","ResNet50","Random Forest","AdaBoost","KNN"}'::text[], '/projects/plant-disease.png', 3
+where not exists (select 1 from projects where title = 'Plant Disease Detection (ML)');
+
+-- Process Manager Simulator, shown fifth
+insert into projects (title, description, technologies, image_url, sort_order)
+select 'Multithreaded Process Manager Simulator', 'A small operating-system kernel simulator written in C with POSIX threads: a shared process table where several threads create, terminate, wait for and kill processes at the same time, with a monitor thread that records every state change safely.', '{"C","pthreads","Mutex","Condition variable","Linux"}'::text[], '/projects/pm-sim.png', 4
+where not exists (select 1 from projects where title = 'Multithreaded Process Manager Simulator');
+
+-- ShipPredict, shown sixth
+insert into projects (title, description, technologies, image_url, sort_order)
+select 'ShipPredict: E-Commerce Delivery Prediction', 'Predicts, before a parcel leaves the warehouse, whether it will reach the customer on time. Analyses 10,999 shipments with 11 features and compares four supervised models plus K-Means clustering: 67.4% best accuracy (Decision Tree) and 0.741 best ROC-AUC (Logistic Regression).', '{"Decision Tree","Logistic Regression","K-Means","EDA"}'::text[], '/projects/shippredict.png', 5
+where not exists (select 1 from projects where title = 'ShipPredict: E-Commerce Delivery Prediction');
+
+-- 3D Tank game, shown seventh
+insert into projects (title, description, technologies, image_url, sort_order)
+select '3D Tank Road Battle Game', 'A 3D tank game: drive down a road, steer and brake, fire shells at waves of enemies, jump and boost. Includes first- and third-person cameras, a day/night cycle, difficulty levels, and score, lives and ammo tracking.', '{}'::text[], '/projects/tank-game.png', 6
+where not exists (select 1 from projects where title = '3D Tank Road Battle Game');
+
+-- Breast Cancer Detection gets its screenshot (only once, so later edits stick)
+update projects set image_url = '/projects/breastcare.png'
+where title = 'Breast Cancer Detection (ML)' and image_url is null;
+
+-- Data Analysis Dashboard and Personal Portfolio were removed
+delete from projects where title in ('Data Analysis Dashboard', 'Personal Portfolio');
+
+-- Smart Commute Dhaka live site (only fills an empty link, so later edits stick)
+update projects set project_url = 'https://smartcommute-dhaka.vercel.app'
+where title = 'Smart Commute Dhaka' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Bus_finding_website'
+where title = 'Smart Commute Dhaka' and github_url is null;
+
+-- ShareMeal live site
+update projects set project_url = 'https://sharemeal-cse-470-project.vercel.app'
+where title = 'ShareMeal' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Sharemeal_CSE470_Project'
+where title = 'ShareMeal' and github_url is null;
+
+-- 3D Tank game live site
+update projects set project_url = 'https://tank-survival-3d-description.vercel.app'
+where title = '3D Tank Road Battle Game' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/3D--Alien-Shooting-Tank'
+where title = '3D Tank Road Battle Game' and github_url is null;
+
+-- Plant Disease Detection live site and source code
+update projects set project_url = 'https://plant-disease-detection-dusky.vercel.app/'
+where title = 'Plant Disease Detection (ML)' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Plant-Disease-Detection'
+where title = 'Plant Disease Detection (ML)' and github_url is null;
+
+-- Multithreaded Process Manager Simulator live site and source code
+update projects set project_url = 'https://multithreaded-process-manager-simul.vercel.app'
+where title = 'Multithreaded Process Manager Simulator' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Multithreaded-Process-Manager-Simulator'
+where title = 'Multithreaded Process Manager Simulator' and github_url is null;
+
+-- ShipPredict live site and source code
+update projects set project_url = 'https://ecommerce-delivery-prediction.vercel.app'
+where title = 'ShipPredict: E-Commerce Delivery Prediction' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/E-Commerce-Shipping-Machine_Learning_Model'
+where title = 'ShipPredict: E-Commerce Delivery Prediction' and github_url is null;
+
+-- Breast Cancer Detection live site and source code
+update projects set project_url = 'https://breastcare-fawn.vercel.app'
+where title = 'Breast Cancer Detection (ML)' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Breast_Cancer_Web_App'
+where title = 'Breast Cancer Detection (ML)' and github_url is null;
+
+-- JobFinder live site and source code
+update projects set project_url = 'https://job-circular.vercel.app'
+where title = 'JobFinder' and project_url is null;
+update projects set github_url = 'https://github.com/ragibKhandoker/Django_job_circular'
+where title = 'JobFinder' and github_url is null;

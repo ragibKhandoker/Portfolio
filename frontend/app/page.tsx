@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
-import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiNpm, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiTensorflow, SiVercel } from 'react-icons/si';
+import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDocker, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiLinux, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiTensorflow, SiVercel, SiVuedotjs } from 'react-icons/si';
 import { TbBrain, TbBrandPython, TbJson, TbNotebook, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
-import { ArrowRight, Award, Download, FlaskConical, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
 
-type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string };
+type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string; image_url?: string };
 type Skill = { id: number; name: string; category: string };
 type Research = { title: string; venue: string; year: string; summary: string; tags: string[]; paper_url?: string };
 
@@ -28,18 +28,22 @@ const certifications: Certification[] = [
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001/api';
 
 const initialProjects: Project[] = [
-  { id: 1, title: 'Breast Cancer Detection (ML)', description: 'A comparative study of machine-learning models with a web-based implementation.', technologies: ['Python', 'TensorFlow', 'React'] },
-  { id: 2, title: 'ShareMeal', description: 'A food donation and distribution platform designed to connect communities.', technologies: ['React', 'Node.js', 'PostgreSQL'] },
-  { id: 3, title: 'Data Analysis Dashboard', description: 'Exploratory data analysis and visualization of real-world datasets.', technologies: ['Python', 'Pandas', 'Matplotlib'] },
-  { id: 4, title: 'Personal Portfolio', description: 'A responsive portfolio with a premium dark interface.', technologies: ['Next.js', 'TypeScript', 'CSS'] }
+  { id: 5, title: 'Smart Commute Dhaka', description: 'A commuter web app for Dhaka: find the right bus across 196 routes and 323 stops, share rides with people going your way, and keep fares and trips in one place, with a live map and Bangla/English support.', technologies: [], image_url: '/projects/smart-commute.png', project_url: 'https://smartcommute-dhaka.vercel.app', github_url: 'https://github.com/ragibKhandoker/Bus_finding_website' },
+  { id: 2, title: 'ShareMeal', description: 'A food donation and distribution platform designed to connect communities.', technologies: ['React', 'Node.js', 'PostgreSQL'], image_url: '/projects/sharemeal.png', project_url: 'https://sharemeal-cse-470-project.vercel.app', github_url: 'https://github.com/ragibKhandoker/Sharemeal_CSE470_Project' },
+  { id: 6, title: 'JobFinder', description: 'A job portal for Bangladesh: browse the latest job circulars from top companies, search by keyword and location, explore popular job categories, and read career tips.', technologies: [], image_url: '/projects/jobfinder.png', project_url: 'https://job-circular.vercel.app', github_url: 'https://github.com/ragibKhandoker/Django_job_circular' },
+  { id: 7, title: 'Plant Disease Detection (ML)', description: 'A comparative study of a custom CNN and ResNet50 (transfer learning) against Random Forest, AdaBoost and KNN for leaf-disease classification on the PlantVillage dataset: 54,305 images, 38 classes, 98.22% best test accuracy with ResNet50.', technologies: ['CNN', 'ResNet50', 'Random Forest', 'AdaBoost', 'KNN'], image_url: '/projects/plant-disease.png', project_url: 'https://plant-disease-detection-dusky.vercel.app/',github_url: 'https://github.com/ragibKhandoker/Plant-Disease-Detection' },
+  { id: 8, title: 'Multithreaded Process Manager Simulator', description: 'A small operating-system kernel simulator written in C with POSIX threads: a shared process table where several threads create, terminate, wait for and kill processes at the same time, with a monitor thread that records every state change safely.', technologies: ['C', 'pthreads', 'Mutex', 'Condition variable', 'Linux'], image_url: '/projects/pm-sim.png', project_url: 'https://multithreaded-process-manager-simul.vercel.app',github_url: 'https://github.com/ragibKhandoker/Multithreaded-Process-Manager-Simulator' },
+  { id: 9, title: 'ShipPredict: E-Commerce Delivery Prediction', description: 'Predicts, before a parcel leaves the warehouse, whether it will reach the customer on time. Analyses 10,999 shipments with 11 features and compares four supervised models plus K-Means clustering: 67.4% best accuracy (Decision Tree) and 0.741 best ROC-AUC (Logistic Regression).', technologies: ['Decision Tree', 'Logistic Regression', 'K-Means', 'EDA'], image_url: '/projects/shippredict.png', project_url: 'https://ecommerce-delivery-prediction.vercel.app',github_url: 'https://github.com/ragibKhandoker/E-Commerce-Shipping-Machine_Learning_Model' },
+  { id: 10, title: '3D Tank Road Battle Game', description: 'A 3D tank game: drive down a road, steer and brake, fire shells at waves of enemies, jump and boost. Includes first- and third-person cameras, a day/night cycle, difficulty levels, and score, lives and ammo tracking.', technologies: [], image_url: '/projects/tank-game.png', project_url: 'https://tank-survival-3d-description.vercel.app', github_url: 'https://github.com/ragibKhandoker/3D--Alien-Shooting-Tank' },
+  { id: 1, title: 'Breast Cancer Detection (ML)', description: 'A comparative study of machine-learning models with a web-based implementation.', technologies: ['Python', 'TensorFlow', 'React'], image_url: '/projects/breastcare.png', project_url: 'https://breastcare-fawn.vercel.app', github_url: 'https://github.com/ragibKhandoker/Breast_Cancer_Web_App' },
 ];
 const initialSkills: Skill[] = [
   { id: 1, name: 'JavaScript', category: 'Languages' }, { id: 2, name: 'C', category: 'Languages' }, { id: 3, name: 'C++', category: 'Languages' }, { id: 4, name: 'Python', category: 'Languages' }, { id: 5, name: 'Java', category: 'Languages' }, { id: 6, name: 'C#', category: 'Languages' }, { id: 7, name: 'HTML5', category: 'Languages' }, { id: 8, name: 'CSS3', category: 'Languages' },
-  { id: 9, name: 'React', category: 'Frontend' }, { id: 10, name: 'Next.js', category: 'Frontend' }, { id: 11, name: 'Angular', category: 'Frontend' }, { id: 12, name: 'React Native', category: 'Frontend' },
+  { id: 9, name: 'React', category: 'Frontend' }, { id: 10, name: 'Next.js', category: 'Frontend' }, { id: 11, name: 'Angular', category: 'Frontend' }, { id: 12, name: 'React Native', category: 'Frontend' }, { id: 30, name: 'Vue.js', category: 'Frontend' },
   { id: 13, name: 'Node.js', category: 'Backend' }, { id: 14, name: 'Express', category: 'Backend' }, { id: 15, name: 'Django', category: 'Backend' }, { id: 16, name: 'Flask', category: 'Backend' }, { id: 17, name: '.NET', category: 'Backend' }, { id: 18, name: 'Spring Boot', category: 'Backend' },
   { id: 19, name: 'PostgreSQL', category: 'Database' }, { id: 20, name: 'MySQL', category: 'Database' }, { id: 21, name: 'MongoDB', category: 'Database' },
   { id: 22, name: 'scikit-learn', category: 'ML & Research' }, { id: 23, name: 'TensorFlow', category: 'ML & Research' }, { id: 24, name: 'PyTorch', category: 'ML & Research' },
-  { id: 25, name: 'Git/GitHub', category: 'Tools' }, { id: 26, name: 'VS Code', category: 'Tools' }, { id: 27, name: 'npm', category: 'Tools' }, { id: 28, name: 'Postman', category: 'Tools' }, { id: 29, name: 'Vercel/Netlify', category: 'Tools' }
+  { id: 25, name: 'Git/GitHub', category: 'Tools' }, { id: 26, name: 'VS Code', category: 'Tools' }, { id: 27, name: 'Linux', category: 'Tools' }, { id: 31, name: 'Docker', category: 'Tools' }, { id: 28, name: 'Postman', category: 'Tools' }, { id: 29, name: 'Vercel/Netlify', category: 'Tools' }
 ];
 
 // Typed one after another in the hero; untyped text stays as invisible placeholder so the layout doesn't jump
@@ -228,12 +232,66 @@ const CSharpIcon: IconType = ({ size = '1em', style }) => <svg width={size} heig
 const skillIcons: Record<string, [IconType, string?]> = {
   JavaScript: [SiJavascript, '#f7df1e'], C: [SiC, '#7986e0'], 'C++': [SiCplusplus, '#00599c'], Python: [SiPython, '#3776ab'], Java: [FaJava, '#f89820'],
   'C#': [CSharpIcon, '#a75ec4'], HTML5: [SiHtml5, '#e34f26'], CSS3: [SiCss3, '#1572b6'],
-  React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], 'React Native': [SiReact, '#61dafb'],
+  React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], 'React Native': [SiReact, '#61dafb'], 'Vue.js': [SiVuedotjs, '#4fc08d'],
   'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#7b5cff'], 'Spring Boot': [SiSpringboot, '#6db33f'],
   PostgreSQL: [SiPostgresql, '#5b8def'], MySQL: [SiMysql, '#3fa2cf'], MongoDB: [SiMongodb, '#47a248'],
   'scikit-learn': [SiScikitlearn, '#f7931e'], TensorFlow: [SiTensorflow, '#ff6f00'], PyTorch: [SiPytorch, '#ee4c2c'],
-  'Git/GitHub': [SiGit, '#f05032'], 'VS Code': [TbBrandVscode, '#007acc'], npm: [SiNpm, '#cb3837'], Postman: [SiPostman, '#ff6c37'], 'Vercel/Netlify': [SiVercel]
+  'Git/GitHub': [SiGit, '#f05032'], 'VS Code': [TbBrandVscode, '#007acc'], Linux: [SiLinux, '#fcc624'], Docker: [SiDocker, '#2496ed'], Postman: [SiPostman, '#ff6c37'], 'Vercel/Netlify': [SiVercel]
 };
+
+// Screenshot inside a browser-window frame; projects without one get a symbol on a gradient
+function ProjectShot({ p, i }: { p: Project; i: number }) {
+  return <div className={`pj-browser glow-${i % 4}`}>
+    <div className="pj-bar"><i/><i/><i/><span>{p.title.split(':')[0]}</span></div>
+    <div className="pj-screen">{p.image_url
+      ? <img src={p.image_url} alt={`${p.title} screenshot`} loading="lazy"/>
+      : <div className={`pj-placeholder art-${i % 4}`}><span>{['◫', '✳', '⌁', '</>'][i % 4]}</span></div>}</div>
+  </div>;
+}
+
+// GitHub and live-site buttons under every screenshot; a missing link shows the button greyed out
+function ProjectLinks({ p }: { p: Project }) {
+  const links: [string | undefined, string, React.ReactNode][] = [
+    [p.github_url, 'GitHub', <Github size={15} key="g"/>],
+    [p.project_url, 'Live', <Globe size={15} key="l"/>]
+  ];
+  return <div className="pj-links">{links.map(([href, label, icon]) => href
+    ? <a key={label} className={`pj-btn${label === 'Live' ? ' primary' : ''}`} href={href} target="_blank" rel="noreferrer" aria-label={`${p.title} ${label}`}>{icon}{label}<ArrowUpRight size={13}/></a>
+    : <span key={label} className="pj-btn disabled" title="Link coming soon" aria-disabled="true">{icon}{label}</span>)}</div>;
+}
+
+// The first projects are shown large; the rest fill a 3-column grid without a lonely last row
+function ProjectShowcase({ projects }: { projects: Project[] }) {
+  const featured = projects.length > 3 ? ((projects.length - 1) % 3) + 1 : 0;
+  const spot = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  };
+  const num = (i: number) => String(i + 1).padStart(2, '0');
+  return <div className="pj-wrap">
+    {featured > 0 && <div className={`pj-featured count-${featured}`}>{projects.slice(0, featured).map((p, i) =>
+      <article className="project-card pj-card pj-feature" key={p.id} onMouseMove={spot}>
+        <ProjectShot p={p} i={i}/>
+        <ProjectLinks p={p}/>
+        <div className="pj-body">
+          <div className="pj-eyebrow"><b>{num(i)}</b><span>Featured project</span></div>
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+        </div>
+      </article>)}</div>}
+    <div className="pj-grid">{projects.slice(featured).map((p, j) => { const i = j + featured; return (
+      <article className="project-card pj-card" key={p.id} onMouseMove={spot}>
+        <ProjectShot p={p} i={i}/>
+        <ProjectLinks p={p}/>
+        <div className="pj-body">
+          <div className="pj-eyebrow"><b>{num(i)}</b></div>
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+        </div>
+      </article>); })}</div>
+  </div>;
+}
 
 const sections = [['Home', 'home'], ['About', 'about'], ['Skills', 'skills'], ['Projects', 'projects'], ['Certifications', 'certifications'], ['Research', 'research'], ['Contact', 'contact']];
 
@@ -530,7 +588,7 @@ export default function Home() {
       <TechBackdrop variant="projects"/>
       <div className="section-wrap">
         <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href="https://github.com/" target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
-        <div className="project-grid">{projects.map((p, i) => <article className="project-card" key={p.id}><div className={`project-art art-${i % 4}`}><span>{['◫', '✳', '⌁', '</>'][i % 4]}</span><small>PROJECT / 0{i + 1}</small></div><div className="project-body"><h3>{p.title}</h3><p>{p.description}</p><div className="tags">{p.technologies?.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{p.project_url && <a href={p.project_url} target="_blank" rel="noreferrer">Live Demo ↗</a>}{p.github_url && <a href={p.github_url} target="_blank" rel="noreferrer">Source Code ↗</a>}{!p.project_url && !p.github_url && <small>Set project URLs in Supabase</small>}</div></div></article>)}</div>
+        <ProjectShowcase projects={projects}/>
       </div>
     </section>
 

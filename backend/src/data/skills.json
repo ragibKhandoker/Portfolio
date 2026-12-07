@@ -25,7 +25,9 @@
   {"id": 24, "name": "PyTorch", "category": "ML & Research"},
   {"id": 25, "name": "Git/GitHub", "category": "Tools"},
   {"id": 26, "name": "VS Code", "category": "Tools"},
-  {"id": 27, "name": "npm", "category": "Tools"},
+  {"id": 27, "name": "Linux", "category": "Tools"},
+  {"id": 31, "name": "Docker", "category": "Tools"},
   {"id": 28, "name": "Postman", "category": "Tools"},
-  {"id": 29, "name": "Vercel/Netlify", "category": "Tools"}
+  {"id": 29, "name": "Vercel/Netlify", "category": "Tools"},
+  {"id": 30, "name": "Vue.js", "category": "Frontend"}
 ]

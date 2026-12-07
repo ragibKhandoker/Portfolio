@@ -10,8 +10,12 @@ export const metadata: Metadata = {
 // Runs before paint so the saved (or system) theme is applied without a flash
 const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}`;
 
-// Browser extensions (Grammarly, Edge autofill's fdprocessedid, ...) add attributes to <body>, buttons and inputs before
-// React hydrates; suppressHydrationWarning tells React to ignore those extra attributes on these elements.
+// Form-filling extensions (Edge autofill and some password managers) stamp an fdprocessedid attribute on every button and
+// input before React hydrates, which React reports as a hydration mismatch. This removes the attribute as soon as it
+// appears; the observer's callback runs before React's hydration tasks, so React never sees it.
+const stripExtensionAttrs = `try{var A='fdprocessedid';new MutationObserver(function(l){for(var i=0;i<l.length;i++){var m=l[i];if(m.attributeName===A)m.target.removeAttribute(A)}}).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:[A]})}catch(e){}`;
+
+// Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body suppressHydrationWarning><Preloader/>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/>{children}</body></html>;
 }

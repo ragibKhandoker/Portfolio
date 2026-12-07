@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
-import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDocker, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiLinux, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiTensorflow, SiVercel, SiVuedotjs } from 'react-icons/si';
+import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDocker, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiLinux, SiMongodb, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiSupabase, SiTensorflow, SiVercel, SiVuedotjs } from 'react-icons/si';
 import { TbBrain, TbBrandPython, TbJson, TbNotebook, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
-import { ArrowRight, ArrowUpRight, Award, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, ChevronDown, ChevronLeft, ChevronRight, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sparkles, Sun, X } from 'lucide-react';
 
 type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string; image_url?: string };
 type Skill = { id: number; name: string; category: string };
@@ -17,31 +17,48 @@ const research: Research[] = [
   { title: 'Research Paper Title', venue: 'Conference / Journal / Thesis', year: '2026', summary: 'One or two sentences on the problem, the method and the key result.', tags: ['Machine Learning', 'Deep Learning'] },
   { title: 'Research Paper Title', venue: 'Conference / Journal / Thesis', year: '2025', summary: 'One or two sentences on the problem, the method and the key result.', tags: ['Data Science', 'NLP'] }
 ];
-type Certification = { title: string; issuer: string; date: string; credential_url?: string };
+type Certification = { title: string; issuer: string; date: string; description: string; image_url: string; credential_url?: string };
 
-// Certifications section: replace these placeholders with your real certificates (newest first)
+// Certifications section, newest first; images live in public/certificates
 const certifications: Certification[] = [
-  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2026' },
-  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2025' },
-  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2025' }
+  { title: 'CSE471 Project Showcase: Certificate of Appreciation', issuer: 'Department of CSE, BRAC University', date: 'Dec 2025', image_url: '/certificates/cse471-project-showcase.png',
+    description: 'Recognised for exceptional creativity, technical skill and dedication at the CSE471 Project Showcase, Fall 2025.' },
+  { title: 'Python (Basic)', issuer: 'HackerRank', date: 'Oct 2024', image_url: '/certificates/hackerrank-python.png', credential_url: 'https://www.hackerrank.com/certificates/24367e95e90f',
+    description: 'Passed the HackerRank Python (Basic) skill certification test.' },
+  { title: 'Build Your Generative AI Productivity Skills with Microsoft and LinkedIn', issuer: 'LinkedIn Learning · Microsoft', date: 'Oct 2024', image_url: '/certificates/linkedin-genai-productivity.png',
+    credential_url: 'https://www.linkedin.com/learning/certificates/01aee005bbcf6afdcb9590b78db22cc27000c5c79a86ed195a542c0cc604088c',
+    description: 'Learning path (4 h 51 min) covering AI for business, AI for design and productivity improvement.' },
+  { title: 'Career Essentials in Generative AI by Microsoft and LinkedIn', issuer: 'LinkedIn Learning · Microsoft', date: 'Oct 2024', image_url: '/certificates/linkedin-career-essentials-genai.png',
+    credential_url: 'https://www.linkedin.com/learning/certificates/99f430b4f2671523bc5c12c3e1f22a074292c19ee4f8ae30949242d9ef3f8071',
+    description: 'Learning path (4 h 53 min) covering artificial intelligence, generative AI and computer ethics.' },
+  { title: 'Career Essentials in Software Development by Microsoft and LinkedIn', issuer: 'LinkedIn Learning · Microsoft', date: 'Jul 2024', image_url: '/certificates/linkedin-career-essentials-software.png',
+    credential_url: 'https://www.linkedin.com/learning/certificates/9ffdf19a34d1f5f2a4064ba962d2d5415055004f0dd1385449ed697299df8161',
+    description: 'Learning path (6 h 16 min) covering programming and software development.' },
+  { title: 'Presentation Skill', issuer: 'Residential Semester, BRAC University', date: 'Jan – Apr 2023', image_url: '/certificates/presentation-skill.png',
+    description: 'Completed Presentation Skill as an extra-curricular activity during the Residential Semester (January 29 to April 16, 2023).' }
 ];
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001/api';
 
 const initialProjects: Project[] = [
   { id: 5, title: 'Smart Commute Dhaka', description: 'A commuter web app for Dhaka: find the right bus across 196 routes and 323 stops, share rides with people going your way, and keep fares and trips in one place, with a live map and Bangla/English support.', technologies: [], image_url: '/projects/smart-commute.png', project_url: 'https://smartcommute-dhaka.vercel.app', github_url: 'https://github.com/ragibKhandoker/Bus_finding_website' },
-  { id: 2, title: 'ShareMeal', description: 'A food donation and distribution platform designed to connect communities.', technologies: ['React', 'Node.js', 'PostgreSQL'], image_url: '/projects/sharemeal.png', project_url: 'https://sharemeal-cse-470-project.vercel.app', github_url: 'https://github.com/ragibKhandoker/Sharemeal_CSE470_Project' },
+  { id: 2, title: 'ShareMeal', description: 'A community food donation platform that connects restaurants, caterers and households with surplus food to verified NGOs and people in need. Donors post food before it spoils, NGOs find it on a live map and request pickups, receivers can ask for meals anonymously and collect them with a pickup PIN, and admins verify NGOs and review reports.', technologies: ['React', 'Node.js', 'PostgreSQL'], image_url: '/projects/sharemeal.png', project_url: 'https://sharemeal-cse-470-project.vercel.app', github_url: 'https://github.com/ragibKhandoker/Sharemeal_CSE470_Project' },
   { id: 6, title: 'JobFinder', description: 'A job portal for Bangladesh: browse the latest job circulars from top companies, search by keyword and location, explore popular job categories, and read career tips.', technologies: [], image_url: '/projects/jobfinder.png', project_url: 'https://job-circular.vercel.app', github_url: 'https://github.com/ragibKhandoker/Django_job_circular' },
   { id: 7, title: 'Plant Disease Detection (ML)', description: 'A comparative study of a custom CNN and ResNet50 (transfer learning) against Random Forest, AdaBoost and KNN for leaf-disease classification on the PlantVillage dataset: 54,305 images, 38 classes, 98.22% best test accuracy with ResNet50.', technologies: ['CNN', 'ResNet50', 'Random Forest', 'AdaBoost', 'KNN'], image_url: '/projects/plant-disease.png', project_url: 'https://plant-disease-detection-dusky.vercel.app/',github_url: 'https://github.com/ragibKhandoker/Plant-Disease-Detection' },
   { id: 8, title: 'Multithreaded Process Manager Simulator', description: 'A small operating-system kernel simulator written in C with POSIX threads: a shared process table where several threads create, terminate, wait for and kill processes at the same time, with a monitor thread that records every state change safely.', technologies: ['C', 'pthreads', 'Mutex', 'Condition variable', 'Linux'], image_url: '/projects/pm-sim.png', project_url: 'https://multithreaded-process-manager-simul.vercel.app',github_url: 'https://github.com/ragibKhandoker/Multithreaded-Process-Manager-Simulator' },
   { id: 9, title: 'ShipPredict: E-Commerce Delivery Prediction', description: 'Predicts, before a parcel leaves the warehouse, whether it will reach the customer on time. Analyses 10,999 shipments with 11 features and compares four supervised models plus K-Means clustering: 67.4% best accuracy (Decision Tree) and 0.741 best ROC-AUC (Logistic Regression).', technologies: ['Decision Tree', 'Logistic Regression', 'K-Means', 'EDA'], image_url: '/projects/shippredict.png', project_url: 'https://ecommerce-delivery-prediction.vercel.app',github_url: 'https://github.com/ragibKhandoker/E-Commerce-Shipping-Machine_Learning_Model' },
   { id: 10, title: '3D Tank Road Battle Game', description: 'A 3D tank game: drive down a road, steer and brake, fire shells at waves of enemies, jump and boost. Includes first- and third-person cameras, a day/night cycle, difficulty levels, and score, lives and ammo tracking.', technologies: [], image_url: '/projects/tank-game.png', project_url: 'https://tank-survival-3d-description.vercel.app', github_url: 'https://github.com/ragibKhandoker/3D--Alien-Shooting-Tank' },
-  { id: 1, title: 'Breast Cancer Detection (ML)', description: 'A comparative study of machine-learning models with a web-based implementation.', technologies: ['Python', 'TensorFlow', 'React'], image_url: '/projects/breastcare.png', project_url: 'https://breastcare-fawn.vercel.app', github_url: 'https://github.com/ragibKhandoker/Breast_Cancer_Web_App' },
+  { id: 1, title: 'Breast Cancer Detection (ML)', description: 'BreastCare, a breast cancer detection web app: a patient uploads a mammogram and gets an estimated Benign or Malignant result with a heatmap of the regions behind it, then chooses which doctors can see the report. Patients can also find breast surgeons, book appointments and learn from a Knowledge Hub.', technologies: ['Python', 'TensorFlow', 'React'], image_url: '/projects/breastcare.png', project_url: 'https://breastcare-fawn.vercel.app', github_url: 'https://github.com/ragibKhandoker/Breast_Cancer_Web_App' },
+];
+// Other projects, shown under the featured ones after "View other projects" is clicked. To add one, copy this line,
+// fill it in and give it a new id; put its screenshot in public/projects (image_url, github_url, project_url are optional):
+// { id: 101, title: 'Project name', description: 'One or two sentences on what it does.', technologies: [], image_url: '/projects/name.png', github_url: 'https://github.com/...', project_url: 'https://...' },
+const otherProjects: Project[] = [
 ];
 const initialSkills: Skill[] = [
   { id: 1, name: 'JavaScript', category: 'Languages' }, { id: 2, name: 'C', category: 'Languages' }, { id: 3, name: 'C++', category: 'Languages' }, { id: 4, name: 'Python', category: 'Languages' }, { id: 5, name: 'Java', category: 'Languages' }, { id: 6, name: 'C#', category: 'Languages' }, { id: 7, name: 'HTML5', category: 'Languages' }, { id: 8, name: 'CSS3', category: 'Languages' },
   { id: 9, name: 'React', category: 'Frontend' }, { id: 10, name: 'Next.js', category: 'Frontend' }, { id: 11, name: 'Angular', category: 'Frontend' }, { id: 12, name: 'React Native', category: 'Frontend' }, { id: 30, name: 'Vue.js', category: 'Frontend' },
-  { id: 13, name: 'Node.js', category: 'Backend' }, { id: 14, name: 'Express', category: 'Backend' }, { id: 15, name: 'Django', category: 'Backend' }, { id: 16, name: 'Flask', category: 'Backend' }, { id: 17, name: '.NET', category: 'Backend' }, { id: 18, name: 'Spring Boot', category: 'Backend' },
-  { id: 19, name: 'PostgreSQL', category: 'Database' }, { id: 20, name: 'MySQL', category: 'Database' }, { id: 21, name: 'MongoDB', category: 'Database' },
+  { id: 13, name: 'Node.js', category: 'Backend' }, { id: 14, name: 'Express', category: 'Backend' }, { id: 15, name: 'Django', category: 'Backend' }, { id: 16, name: 'Flask', category: 'Backend' }, { id: 17, name: '.NET', category: 'Backend' }, { id: 18, name: 'Spring Boot', category: 'Backend' }, { id: 32, name: 'NestJS', category: 'Backend' },
+  { id: 19, name: 'PostgreSQL', category: 'Database' }, { id: 20, name: 'MySQL', category: 'Database' }, { id: 21, name: 'MongoDB', category: 'Database' }, { id: 33, name: 'Supabase', category: 'Database' }, { id: 34, name: 'Neon', category: 'Database' }, { id: 35, name: 'MongoDB Atlas', category: 'Database' },
   { id: 22, name: 'scikit-learn', category: 'ML & Research' }, { id: 23, name: 'TensorFlow', category: 'ML & Research' }, { id: 24, name: 'PyTorch', category: 'ML & Research' },
   { id: 25, name: 'Git/GitHub', category: 'Tools' }, { id: 26, name: 'VS Code', category: 'Tools' }, { id: 27, name: 'Linux', category: 'Tools' }, { id: 31, name: 'Docker', category: 'Tools' }, { id: 28, name: 'Postman', category: 'Tools' }, { id: 29, name: 'Vercel/Netlify', category: 'Tools' }
 ];
@@ -104,8 +121,7 @@ function TechBackdrop({ variant }: { variant: string }) {
       <svg className="tech-svg" viewBox="0 0 1000 600" preserveAspectRatio="none">{netEdges.map(([a, b], i) => <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]}/>)}</svg>
       {netNodes.map((n, i) => <TechDot key={i} at={n} delay={-i * 0.37}/>)}
     </>}
-    {glyphs[variant]?.map(([text, left, top, size, delay]) => <span key={text} className="glyph" style={{ left: `${left}%`, top: `${top}%`, fontSize: size, animationDelay: `${delay}s` }}>{text}</span>)}
-  </div>;
+    {glyphs[variant]?.map(([text, left, top, size, delay]) => <span key={text} className="glyph" style={{ left: `${left}%`, top: `${top}%`, fontSize: size, animationDelay: `${delay}s` }}>{text}</span>)}  </div>;
 }
 
 // About section: education timeline, most recent first
@@ -221,6 +237,10 @@ function HeroIntro() {
 // Brands whose logo is black/white use the text colour so they stay visible in both themes.
 const skillCategories: [string, IconType][] = [['Languages', TbCode], ['Frontend', TbLayout], ['Backend', TbServer], ['Database', TbDatabase], ['ML & Research', TbBrain], ['Tools', TbTool]];
 // C# hexagon logo in the style of the C/C++ icons (icon libraries only ship a text-only "C#" mark)
+// Neon (serverless Postgres) logo; react-icons has no Neon icon
+const NeonIcon: IconType = ({ size = '1em', style }) => <svg width={size} height={size} viewBox="0 0 24 24" style={style} fill="currentColor" aria-hidden="true">
+  <path fillRule="evenodd" d="M0 4.828C0 2.162 2.162 0 4.828 0h14.344C21.838 0 24 2.162 24 4.828v12.194c0 2.155-2.727 3.09-4.05 1.39l-4.137-5.315v6.075c0 2.997-2.43 4.828-5.427 4.828H4.828A4.828 4.828 0 0 1 0 19.172zM4.828 3.862a.966.966 0 0 0-.966.966v14.344c0 .534.433.966.966.966h5.03c.248 0 .455-.2.455-.448V12.22c0-2.155 2.727-3.09 4.05-1.39L20.138 14.6V4.828a.966.966 0 0 0-.966-.966z"/>
+</svg>;
 const CSharpIcon: IconType = ({ size = '1em', style }) => <svg width={size} height={size} viewBox="0 0 24 24" style={style} fill="currentColor" aria-hidden="true">
   <path d="M12 1.5 21.1 6.75v10.5L12 22.5 2.9 17.25V6.75z"/>
   <g fill="none" stroke="#fff" strokeLinecap="round">
@@ -233,63 +253,155 @@ const skillIcons: Record<string, [IconType, string?]> = {
   JavaScript: [SiJavascript, '#f7df1e'], C: [SiC, '#7986e0'], 'C++': [SiCplusplus, '#00599c'], Python: [SiPython, '#3776ab'], Java: [FaJava, '#f89820'],
   'C#': [CSharpIcon, '#a75ec4'], HTML5: [SiHtml5, '#e34f26'], CSS3: [SiCss3, '#1572b6'],
   React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], 'React Native': [SiReact, '#61dafb'], 'Vue.js': [SiVuedotjs, '#4fc08d'],
-  'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#7b5cff'], 'Spring Boot': [SiSpringboot, '#6db33f'],
-  PostgreSQL: [SiPostgresql, '#5b8def'], MySQL: [SiMysql, '#3fa2cf'], MongoDB: [SiMongodb, '#47a248'],
+  'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#7b5cff'], 'Spring Boot': [SiSpringboot, '#6db33f'], NestJS: [SiNestjs, '#e0234e'],
+  PostgreSQL: [SiPostgresql, '#5b8def'], MySQL: [SiMysql, '#3fa2cf'], MongoDB: [SiMongodb, '#47a248'], Supabase: [SiSupabase, '#3ecf8e'], Neon: [NeonIcon, '#00c48c'], 'MongoDB Atlas': [SiMongodb, '#00a35c'],
   'scikit-learn': [SiScikitlearn, '#f7931e'], TensorFlow: [SiTensorflow, '#ff6f00'], PyTorch: [SiPytorch, '#ee4c2c'],
   'Git/GitHub': [SiGit, '#f05032'], 'VS Code': [TbBrandVscode, '#007acc'], Linux: [SiLinux, '#fcc624'], Docker: [SiDocker, '#2496ed'], Postman: [SiPostman, '#ff6c37'], 'Vercel/Netlify': [SiVercel]
 };
 
-// Screenshot inside a browser-window frame; projects without one get a symbol on a gradient
-function ProjectShot({ p, i }: { p: Project; i: number }) {
+// The kind of project, read from its title and description, shown as a small label on the card
+function projectKind(p: Project) {
+  const text = `${p.title} ${p.description}`;
+  if (/\bgame\b/i.test(text)) return '3D Game';
+  if (/simulator|kernel|operating-system/i.test(text)) return 'Systems';
+  if (/\(ML\)|machine learning|predict|classification/i.test(text)) return 'Machine Learning';
+  return 'Web App';
+}
+
+// Screenshot in a slim window frame, with the project kind on it; projects without one get a symbol on a gradient
+function BrowserShot({ p, i }: { p: Project; i: number }) {
   return <div className={`pj-browser glow-${i % 4}`}>
     <div className="pj-bar"><i/><i/><i/><span>{p.title.split(':')[0]}</span></div>
-    <div className="pj-screen">{p.image_url
-      ? <img src={p.image_url} alt={`${p.title} screenshot`} loading="lazy"/>
-      : <div className={`pj-placeholder art-${i % 4}`}><span>{['◫', '✳', '⌁', '</>'][i % 4]}</span></div>}</div>
+    <div className="pj-screen" style={p.image_url ? { '--shot': `url("${p.image_url}")` } as React.CSSProperties : undefined}>
+      {p.image_url
+        ? <img src={p.image_url} alt={`${p.title} screenshot`} loading="lazy"/>
+        : <div className={`pj-placeholder art-${i % 4}`}><span>{['◫', '✳', '⌁', '</>'][i % 4]}</span></div>}
+      <span className="pj-kind">{projectKind(p)}</span>
+    </div>
   </div>;
 }
 
-// GitHub and live-site buttons under every screenshot; a missing link shows the button greyed out
-function ProjectLinks({ p }: { p: Project }) {
-  const links: [string | undefined, string, React.ReactNode][] = [
-    [p.github_url, 'GitHub', <Github size={15} key="g"/>],
-    [p.project_url, 'Live', <Globe size={15} key="l"/>]
-  ];
-  return <div className="pj-links">{links.map(([href, label, icon]) => href
-    ? <a key={label} className={`pj-btn${label === 'Live' ? ' primary' : ''}`} href={href} target="_blank" rel="noreferrer" aria-label={`${p.title} ${label}`}>{icon}{label}<ArrowUpRight size={13}/></a>
-    : <span key={label} className="pj-btn disabled" title="Link coming soon" aria-disabled="true">{icon}{label}</span>)}</div>;
+// A headline number shown under a project's description, keyed by title so it survives projects loaded from the API
+const projectStats: Record<string, { value: string; label: string }> = {
+  'Smart Commute Dhaka': { value: '30+', label: 'features included' },
+  ShareMeal: { value: '20+', label: 'features included' }
+};
+function ProjectStat({ p }: { p: Project }) {
+  const stat = projectStats[p.title];
+  return stat ? <div className="pj-stat"><Sparkles size={15}/><b>{stat.value}</b><span>{stat.label}</span></div> : null;
 }
 
-// The first projects are shown large; the rest fill a 3-column grid without a lonely last row
+// Source and live-demo links; a missing link shows greyed out
+function ProjectLinks({ p }: { p: Project }) {
+  const links: [string | undefined, string, React.ReactNode, string][] = [
+    [p.project_url, 'Live demo', <Globe size={15} key="l"/>, 'primary'],
+    [p.github_url, 'Source code', <Github size={15} key="g"/>, 'outline']
+  ];
+  return <div className="pj-links">{links.map(([href, label, icon, kind]) => href
+    ? <a key={label} className={`pj-btn ${kind}`} href={href} target="_blank" rel="noreferrer" aria-label={`${p.title} ${label}`}>{icon}<span>{label}</span><ArrowUpRight size={14} className="pj-arrow"/></a>
+    : <span key={label} className={`pj-btn ${kind} disabled`} title="Link coming soon" aria-disabled="true">{icon}<span>{label}</span></span>)}</div>;
+}
+
+// Cursor position for the spotlight on a card's border
+const spot = (e: React.MouseEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+};
+const num = (i: number) => String(i + 1).padStart(2, '0');
+
+// A project in the 3-column grid
+function ProjectCard({ p, i }: { p: Project; i: number }) {
+  return <article className="project-card pj-card" onMouseMove={spot}>
+    <BrowserShot p={p} i={i}/>
+    <div className="pj-body">
+      <div className="pj-meta"><b>{num(i)}</b></div>
+      <h3>{p.title}</h3>
+      <p>{p.description}</p>
+      <ProjectStat p={p}/>
+      <ProjectLinks p={p}/>
+    </div>
+  </article>;
+}
+
+// "View other projects": a button that opens the other projects under the featured ones (numbered after them)
+function OtherProjects({ projects, startAt }: { projects: Project[]; startAt: number }) {
+  const [open, setOpen] = useState(false);
+  return <div className="pj-more">
+    <button type="button" className={`pj-more-btn${open ? ' open' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="other-projects">
+      <span>{open ? 'Hide other projects' : 'View other projects'}</span>
+      {projects.length > 0 && <b>{projects.length}</b>}
+      <ChevronDown size={17}/>
+    </button>
+    <div id="other-projects" className={`pj-more-panel${open ? ' open' : ''}`} inert={!open}>
+      <div className="pj-more-inner">
+        <div className="pj-more-head"><span>Other projects</span><i/></div>
+        {projects.length
+          ? <div className="pj-grid">{projects.map((p, j) => <ProjectCard key={p.id} p={p} i={startAt + j}/>)}</div>
+          : <div className="pj-more-empty"><span><Rocket size={20}/></span><div><b>More projects are on the way</b><p>New work will show up here soon.</p></div></div>}
+      </div>
+    </div>
+  </div>;
+}
+
+// The first projects are full-width case studies (screenshot alternating sides); the rest fill a 3-column grid
+// without a lonely last row
 function ProjectShowcase({ projects }: { projects: Project[] }) {
   const featured = projects.length > 3 ? ((projects.length - 1) % 3) + 1 : 0;
-  const spot = (e: React.MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
-  const num = (i: number) => String(i + 1).padStart(2, '0');
   return <div className="pj-wrap">
-    {featured > 0 && <div className={`pj-featured count-${featured}`}>{projects.slice(0, featured).map((p, i) =>
-      <article className="project-card pj-card pj-feature" key={p.id} onMouseMove={spot}>
-        <ProjectShot p={p} i={i}/>
-        <ProjectLinks p={p}/>
+    {featured > 0 && <div className="pj-featured">{projects.slice(0, featured).map((p, i) =>
+      <article className={`project-card pj-card pj-feature${i % 2 ? ' flip' : ''}`} key={p.id} onMouseMove={spot}>
+        <BrowserShot p={p} i={i}/>
         <div className="pj-body">
-          <div className="pj-eyebrow"><b>{num(i)}</b><span>Featured project</span></div>
+          <div className="pj-meta"><b>{num(i)}</b><span className="pj-star">Featured</span></div>
           <h3>{p.title}</h3>
           <p>{p.description}</p>
-        </div>
-      </article>)}</div>}
-    <div className="pj-grid">{projects.slice(featured).map((p, j) => { const i = j + featured; return (
-      <article className="project-card pj-card" key={p.id} onMouseMove={spot}>
-        <ProjectShot p={p} i={i}/>
-        <ProjectLinks p={p}/>
-        <div className="pj-body">
-          <div className="pj-eyebrow"><b>{num(i)}</b></div>
-          <h3>{p.title}</h3>
-          <p>{p.description}</p>
-        </div>
-      </article>); })}</div>
+          <ProjectStat p={p}/>
+          <ProjectLinks p={p}/>
+        </div>      </article>)}</div>}
+    <div className="pj-grid">{projects.slice(featured).map((p, j) => <ProjectCard key={p.id} p={p} i={j + featured}/>)}</div>
+  </div>;
+}
+
+// Certifications one at a time: the certificate on the left, its details on the right, with arrows (or swipe, or the
+// keyboard's arrow keys) to move between them and dots to jump to one
+function CertCarousel({ items }: { items: Certification[] }) {
+  const [at, setAt] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const n = items.length;
+  const go = (step: number) => setAt(v => (v + step + n) % n);
+  return <div className="cert-carousel" role="region" aria-roledescription="carousel" aria-label="Certifications" tabIndex={0}
+    onKeyDown={e => { if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); }}
+    onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
+    onTouchEnd={e => {
+      if (touchX.current === null) return;
+      const dx = e.changedTouches[0].clientX - touchX.current;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      touchX.current = null;
+    }}>
+    <button type="button" className="cert-nav prev" onClick={() => go(-1)} aria-label="Previous certificate"><ChevronLeft size={22}/></button>
+    <div className="cert-viewport">
+      <div className="cert-track" style={{ transform: `translateX(-${at * 100}%)` }}>
+        {items.map((c, i) => <article className="cert-slide" key={c.image_url} aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} inert={i !== at}>
+          {/* The certificate itself; clicking opens the full-size image */}
+          <a className="cert-shot" href={c.image_url} target="_blank" rel="noreferrer" aria-label={`Open the ${c.title} certificate`} style={{ '--shot': `url("${c.image_url}")` } as React.CSSProperties}>
+            <img src={c.image_url} alt={`${c.title} certificate`} loading="lazy"/>
+          </a>
+          <div className="cert-body">
+            <span className="cert-count">Certificate {i + 1} <i>/ {n}</i></span>
+            <div className="cert-issuer"><span className="cert-icon"><Award size={16}/></span><span>{c.issuer}</span></div>
+            <h3>{c.title}</h3>
+            <p>{c.description}</p>
+            <div className="cert-meta"><em>{c.date}</em>{c.credential_url
+              ? <a className="pj-btn primary" href={c.credential_url} target="_blank" rel="noreferrer">Verify credential <ArrowUpRight size={14}/></a>
+              : <a className="pj-btn outline" href={c.image_url} target="_blank" rel="noreferrer">View certificate <ArrowUpRight size={14}/></a>}</div>
+          </div>
+        </article>)}
+      </div>
+    </div>
+    <button type="button" className="cert-nav next" onClick={() => go(1)} aria-label="Next certificate"><ChevronRight size={22}/></button>
+    <div className="cert-dots">{items.map((c, i) =>
+      <button type="button" key={c.image_url} className={i === at ? 'on' : undefined} onClick={() => setAt(i)} aria-label={`Show certificate ${i + 1}`} aria-current={i === at}/>)}</div>
   </div>;
 }
 
@@ -444,7 +556,7 @@ export default function Home() {
   // and a section reached from a nav link as the scroll arrives. Everything resets once fully off screen.
   useEffect(() => afterPreload(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const revealSelector = '.hero-badge, .hero-description, .hero-buttons, .hero-meta, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-card, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
+    const revealSelector = '.hero-badge, .hero-description, .hero-buttons, .hero-meta, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-carousel, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
     const reveal = (els: HTMLElement[], fromBelow: boolean) => els.filter(el => !el.classList.contains('in')).forEach((el, i) => {
       el.style.setProperty('--reveal-from', fromBelow ? '60px' : '-60px');
       el.style.setProperty('--reveal-delay', `${Math.min(i, 8) * 0.08}s`);
@@ -515,7 +627,6 @@ export default function Home() {
 
     <section className="page hero" id="home">
       <TechBackdrop variant="home"/>
-      <div className="hero-aurora" aria-hidden="true"><span/><span/><span/></div>
       <div className="hero-spotlight" aria-hidden="true"/>
       <div className="section-wrap hero-inner">
         <div className="hero-copy">
@@ -587,8 +698,9 @@ export default function Home() {
     <section className="page" id="projects">
       <TechBackdrop variant="projects"/>
       <div className="section-wrap">
-        <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href="https://github.com/" target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
+        <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href="https://github.com/ragibKhandoker" target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
         <ProjectShowcase projects={projects}/>
+        <OtherProjects projects={otherProjects} startAt={projects.length}/>
       </div>
     </section>
 
@@ -596,10 +708,7 @@ export default function Home() {
       <TechBackdrop variant="certifications"/>
       <div className="section-wrap">
         <div className="page-heading"><p className="kicker">04 / CERTIFICATIONS</p><h2>Certifications &amp; Achievements</h2><p className="muted-text">Courses and credentials that back up what I build.</p></div>
-        <div className="cert-grid">{certifications.map((c, i) => <article className="cert-card" key={i}>
-          <div className="cert-icon"><Award size={22}/></div>
-          <div className="cert-body"><h3>{c.title}</h3><p>{c.issuer}</p><div className="cert-meta"><em>{c.date}</em>{c.credential_url && <a href={c.credential_url} target="_blank" rel="noreferrer">View Credential ↗</a>}</div></div>
-        </article>)}</div>
+        <CertCarousel items={certifications}/>
       </div>
     </section>
 

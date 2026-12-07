@@ -33,8 +33,8 @@ alter table contact_messages enable row level security;
 
 insert into projects (title, description, technologies)
 select * from (values
-  ('Breast Cancer Detection (ML)', 'A comparative study of machine-learning models with a web-based implementation.', '{Python,TensorFlow,React}'::text[]),
-  ('ShareMeal', 'A food donation and distribution platform designed to connect communities.', '{React,Node.js,PostgreSQL}'::text[])
+  ('Breast Cancer Detection (ML)', 'BreastCare, a breast cancer detection web app: a patient uploads a mammogram and gets an estimated Benign or Malignant result with a heatmap of the regions behind it, then chooses which doctors can see the report. Patients can also find breast surgeons, book appointments and learn from a Knowledge Hub.', '{Python,TensorFlow,React}'::text[]),
+  ('ShareMeal', 'A community food donation platform that connects restaurants, caterers and households with surplus food to verified NGOs and people in need. Donors post food before it spoils, NGOs find it on a live map and request pickups, receivers can ask for meals anonymously and collect them with a pickup PIN, and admins verify NGOs and review reports.', '{React,Node.js,PostgreSQL}'::text[])
 ) as seed(title, description, technologies)
 where not exists (select 1 from projects);
 
@@ -59,9 +59,13 @@ select * from (values
   ('Flask', 'Backend'),
   ('.NET', 'Backend'),
   ('Spring Boot', 'Backend'),
+  ('NestJS', 'Backend'),
   ('PostgreSQL', 'Database'),
   ('MySQL', 'Database'),
   ('MongoDB', 'Database'),
+  ('Supabase', 'Database'),
+  ('Neon', 'Database'),
+  ('MongoDB Atlas', 'Database'),
   ('scikit-learn', 'ML & Research'),
   ('TensorFlow', 'ML & Research'),
   ('PyTorch', 'ML & Research'),
@@ -89,7 +93,11 @@ select seed.name, seed.category from (values
   ('Spring Boot', 'Backend'),
   ('Vue.js', 'Frontend'),
   ('Linux', 'Tools'),
-  ('Docker', 'Tools')
+  ('Docker', 'Tools'),
+  ('NestJS', 'Backend'),
+  ('Supabase', 'Database'),
+  ('Neon', 'Database'),
+  ('MongoDB Atlas', 'Database')
 ) as seed(name, category)
 where not exists (select 1 from skills s where s.name = seed.name);
 
@@ -187,3 +195,9 @@ update projects set project_url = 'https://job-circular.vercel.app'
 where title = 'JobFinder' and project_url is null;
 update projects set github_url = 'https://github.com/ragibKhandoker/Django_job_circular'
 where title = 'JobFinder' and github_url is null;
+
+-- Fuller descriptions for ShareMeal and Breast Cancer Detection (only replaces the old short text, so later edits stick)
+update projects set description = 'A community food donation platform that connects restaurants, caterers and households with surplus food to verified NGOs and people in need. Donors post food before it spoils, NGOs find it on a live map and request pickups, receivers can ask for meals anonymously and collect them with a pickup PIN, and admins verify NGOs and review reports.'
+where title = 'ShareMeal' and description = 'A food donation and distribution platform designed to connect communities.';
+update projects set description = 'BreastCare, a breast cancer detection web app: a patient uploads a mammogram and gets an estimated Benign or Malignant result with a heatmap of the regions behind it, then chooses which doctors can see the report. Patients can also find breast surgeons, book appointments and learn from a Knowledge Hub.'
+where title = 'Breast Cancer Detection (ML)' and description = 'A comparative study of machine-learning models with a web-based implementation.';

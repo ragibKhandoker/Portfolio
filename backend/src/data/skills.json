@@ -29,5 +29,9 @@
   {"id": 31, "name": "Docker", "category": "Tools"},
   {"id": 28, "name": "Postman", "category": "Tools"},
   {"id": 29, "name": "Vercel/Netlify", "category": "Tools"},
-  {"id": 30, "name": "Vue.js", "category": "Frontend"}
+  {"id": 30, "name": "Vue.js", "category": "Frontend"},
+  {"id": 32, "name": "NestJS", "category": "Backend"},
+  {"id": 33, "name": "Supabase", "category": "Database"},
+  {"id": 34, "name": "Neon", "category": "Database"},
+  {"id": 35, "name": "MongoDB Atlas", "category": "Database"}
 ]

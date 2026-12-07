@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
+import { DM_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import Preloader from './Preloader';
+
+// Fonts are downloaded at build time and served from this site, so no render-blocking request to Google Fonts.
+// globals.css uses them through these CSS variables.
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm', display: 'swap' });
+const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: 'Ragib Ahsan | Portfolio',
@@ -17,5 +24,5 @@ const stripExtensionAttrs = `try{var A='fdprocessedid';new MutationObserver(func
 
 // Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/>{children}</body></html>;
+  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable} ${mono.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/>{children}</body></html>;
 }

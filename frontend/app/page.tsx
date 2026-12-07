@@ -6,6 +6,7 @@ import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
 import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDocker, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiLinux, SiMongodb, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiSupabase, SiTensorflow, SiVercel, SiVuedotjs } from 'react-icons/si';
 import { TbBrain, TbBrandPython, TbJson, TbNotebook, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
+import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Award, ChevronDown, ChevronLeft, ChevronRight, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sparkles, Sun, X } from 'lucide-react';
 
 type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string; image_url?: string };
@@ -268,13 +269,19 @@ function projectKind(p: Project) {
   return 'Web App';
 }
 
-// Screenshot in a slim window frame, with the project kind on it; projects without one get a symbol on a gradient
-function BrowserShot({ p, i }: { p: Project; i: number }) {
+// A 64px copy of a site image, from Next's image optimizer: enough for the blurred fill behind a screenshot, so the
+// full-size image is not downloaded a second time just to be blurred. Images from other sites are used as they are.
+const blurFill = (src: string) => ({ '--shot': `url("${src.startsWith('/') ? `/_next/image?url=${encodeURIComponent(src)}&w=64&q=50` : src}")` }) as React.CSSProperties;
+
+// Screenshot in a slim window frame, with the project kind on it; projects without one get a symbol on a gradient.
+// next/image serves it as WebP/AVIF at the size the card shows it (width/height only set the shape until it loads).
+function BrowserShot({ p, i, feature = false }: { p: Project; i: number; feature?: boolean }) {
   return <div className={`pj-browser glow-${i % 4}`}>
     <div className="pj-bar"><i/><i/><i/><span>{p.title.split(':')[0]}</span></div>
-    <div className="pj-screen" style={p.image_url ? { '--shot': `url("${p.image_url}")` } as React.CSSProperties : undefined}>
+    <div className="pj-screen" style={p.image_url ? blurFill(p.image_url) : undefined}>
       {p.image_url
-        ? <img src={p.image_url} alt={`${p.title} screenshot`} loading="lazy"/>
+        ? <Image src={p.image_url} alt={`${p.title} screenshot`} width={1440} height={900} unoptimized={!p.image_url.startsWith('/')}
+            sizes={feature ? '(max-width: 1050px) 100vw, 660px' : '(max-width: 720px) 100vw, (max-width: 1050px) 50vw, 400px'}/>
         : <div className={`pj-placeholder art-${i % 4}`}><span>{['◫', '✳', '⌁', '</>'][i % 4]}</span></div>}
       <span className="pj-kind">{projectKind(p)}</span>
     </div>
@@ -351,7 +358,7 @@ function ProjectShowcase({ projects }: { projects: Project[] }) {
   return <div className="pj-wrap">
     {featured > 0 && <div className="pj-featured">{projects.slice(0, featured).map((p, i) =>
       <article className={`project-card pj-card pj-feature${i % 2 ? ' flip' : ''}`} key={p.id} onMouseMove={spot}>
-        <BrowserShot p={p} i={i}/>
+        <BrowserShot p={p} i={i} feature/>
         <div className="pj-body">
           <div className="pj-meta"><b>{num(i)}</b><span className="pj-star">Featured</span></div>
           <h3>{p.title}</h3>
@@ -384,8 +391,8 @@ function CertCarousel({ items }: { items: Certification[] }) {
       <div className="cert-track" style={{ transform: `translateX(-${at * 100}%)` }}>
         {items.map((c, i) => <article className="cert-slide" key={c.image_url} aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} inert={i !== at}>
           {/* The certificate itself; clicking opens the full-size image */}
-          <a className="cert-shot" href={c.image_url} target="_blank" rel="noreferrer" aria-label={`Open the ${c.title} certificate`} style={{ '--shot': `url("${c.image_url}")` } as React.CSSProperties}>
-            <img src={c.image_url} alt={`${c.title} certificate`} loading="lazy"/>
+          <a className="cert-shot" href={c.image_url} target="_blank" rel="noreferrer" aria-label={`Open the ${c.title} certificate`} style={blurFill(c.image_url)}>
+            <Image src={c.image_url} alt={`${c.title} certificate`} width={930} height={651} unoptimized={!c.image_url.startsWith('/')} sizes="(max-width: 1050px) 100vw, 560px"/>
           </a>
           <div className="cert-body">
             <span className="cert-count">Certificate {i + 1} <i>/ {n}</i></span>
@@ -459,18 +466,31 @@ function Navigation() {
     return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, []);
 
-  // Highlight the nav item of the section that fills most of the screen
+  // Highlight the nav item of the section under a line 40% down the screen. Worked out from the scroll position on
+  // every scroll (once per frame), so it stays right in both directions, also inside sections taller than the screen;
+  // at the very bottom of the page the last section wins, even if it is too short to reach the line.
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    sections.forEach(([, id]) => { const el = document.getElementById(id); if (el) observer.observe(el); });
-    return () => observer.disconnect();
+    const els = sections.map(([, id]) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = innerHeight * 0.4;
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      let current = els[0];
+      for (const el of els) if (el.getBoundingClientRect().top <= line) current = el;
+      if (atBottom) current = els[els.length - 1];
+      if (current) setActive(current.id);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
   }, []);
 
   return <>
     <header className="topbar" ref={headerRef}>
-      <a className="brand" href="#home" aria-label="Ragib Ahsan, back to top"><span className="brand-mark">RA</span><span className="brand-text"><strong>Ragib Ahsan</strong><small><i className="live-dot"/>Open to opportunities</small></span></a>
+      <a className="brand" href="#home" title="Back to top"><span className="brand-mark">RA</span><span className="brand-text"><strong>Ragib Ahsan</strong><small><i className="live-dot"/>Open to opportunities</small></span></a>
       <nav ref={navRef} className={menuOpen ? 'nav nav-open' : 'nav'} onMouseLeave={() => setHovered(null)}>
         <span className="nav-pill" aria-hidden="true" style={pill ? { width: pill.w, transform: `translateX(${pill.x}px)`, opacity: 1 } : undefined}/>
         {sections.map(([label, id]) => <a key={id} href={`#${id}`} className={[active === id && 'active', lit === id && 'lit'].filter(Boolean).join(' ')} aria-current={active === id ? 'true' : undefined} onMouseEnter={() => setHovered(id)} onFocus={() => setHovered(id)} onBlur={() => setHovered(null)} onClick={() => setMenuOpen(false)}>{label}</a>)}
@@ -647,7 +667,7 @@ export default function Home() {
           <div className="hero-stage">
             <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
             <div className="portrait-wrap">
-              <div className="portrait"><img src="/profile.png" alt="Khandoker Md. Ragib Ahsan" width={435} height={551}/><span className="portrait-scan" aria-hidden="true"/></div>
+              <div className="portrait"><Image src="/profile.png" alt="Khandoker Md. Ragib Ahsan" width={435} height={551} sizes="280px" priority/><span className="portrait-scan" aria-hidden="true"/></div>
               <i className="hud hud-tl" aria-hidden="true"/><i className="hud hud-tr" aria-hidden="true"/><i className="hud hud-bl" aria-hidden="true"/><i className="hud hud-br" aria-hidden="true"/>
               <div className="portrait-tag"><i className="live-dot"/><span><b>Ragib Ahsan</b><small>Data Scientist · ML Engineer</small></span></div>
             </div>

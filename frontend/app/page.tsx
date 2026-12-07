@@ -4,12 +4,27 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
-import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiFlask, SiFlutter, SiGit, SiHtml5, SiJavascript, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiNpm, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiTensorflow, SiVercel } from 'react-icons/si';
+import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiNpm, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiTensorflow, SiVercel } from 'react-icons/si';
 import { TbBrain, TbBrandCSharp, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
-import { ArrowRight, Download, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
+import { ArrowRight, Award, Download, FlaskConical, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
 
 type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string };
 type Skill = { id: number; name: string; category: string };
+type Research = { title: string; venue: string; year: string; summary: string; tags: string[]; paper_url?: string };
+
+// Research section: replace these placeholders with your real papers / research work (newest first)
+const research: Research[] = [
+  { title: 'Research Paper Title', venue: 'Conference / Journal / Thesis', year: '2026', summary: 'One or two sentences on the problem, the method and the key result.', tags: ['Machine Learning', 'Deep Learning'] },
+  { title: 'Research Paper Title', venue: 'Conference / Journal / Thesis', year: '2025', summary: 'One or two sentences on the problem, the method and the key result.', tags: ['Data Science', 'NLP'] }
+];
+type Certification = { title: string; issuer: string; date: string; credential_url?: string };
+
+// Certifications section: replace these placeholders with your real certificates (newest first)
+const certifications: Certification[] = [
+  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2026' },
+  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2025' },
+  { title: 'Certification Name', issuer: 'Issuing Organization', date: '2025' }
+];
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001/api';
 
 const initialProjects: Project[] = [
@@ -20,11 +35,11 @@ const initialProjects: Project[] = [
 ];
 const initialSkills: Skill[] = [
   { id: 1, name: 'JavaScript', category: 'Languages' }, { id: 2, name: 'C', category: 'Languages' }, { id: 3, name: 'C++', category: 'Languages' }, { id: 4, name: 'Python', category: 'Languages' }, { id: 5, name: 'Java', category: 'Languages' }, { id: 6, name: 'C#', category: 'Languages' }, { id: 7, name: 'HTML5', category: 'Languages' }, { id: 8, name: 'CSS3', category: 'Languages' },
-  { id: 9, name: 'React', category: 'Frontend' }, { id: 10, name: 'Next.js', category: 'Frontend' }, { id: 11, name: 'Angular', category: 'Frontend' }, { id: 12, name: 'Flutter', category: 'Frontend' },
-  { id: 13, name: 'Node.js', category: 'Backend' }, { id: 14, name: 'Django', category: 'Backend' }, { id: 15, name: 'Flask', category: 'Backend' },
-  { id: 16, name: 'PostgreSQL', category: 'Database' }, { id: 17, name: 'MySQL', category: 'Database' }, { id: 18, name: 'MongoDB', category: 'Database' },
-  { id: 19, name: 'scikit-learn', category: 'ML & Research' }, { id: 20, name: 'TensorFlow', category: 'ML & Research' }, { id: 21, name: 'PyTorch', category: 'ML & Research' },
-  { id: 22, name: 'Git/GitHub', category: 'Tools' }, { id: 23, name: 'VS Code', category: 'Tools' }, { id: 24, name: 'npm', category: 'Tools' }, { id: 25, name: 'Postman', category: 'Tools' }, { id: 26, name: 'Vercel/Netlify', category: 'Tools' }
+  { id: 9, name: 'React', category: 'Frontend' }, { id: 10, name: 'Next.js', category: 'Frontend' }, { id: 11, name: 'Angular', category: 'Frontend' }, { id: 12, name: 'React Native', category: 'Frontend' },
+  { id: 13, name: 'Node.js', category: 'Backend' }, { id: 14, name: 'Express', category: 'Backend' }, { id: 15, name: 'Django', category: 'Backend' }, { id: 16, name: 'Flask', category: 'Backend' }, { id: 17, name: '.NET', category: 'Backend' }, { id: 18, name: 'Spring Boot', category: 'Backend' },
+  { id: 19, name: 'PostgreSQL', category: 'Database' }, { id: 20, name: 'MySQL', category: 'Database' }, { id: 21, name: 'MongoDB', category: 'Database' },
+  { id: 22, name: 'scikit-learn', category: 'ML & Research' }, { id: 23, name: 'TensorFlow', category: 'ML & Research' }, { id: 24, name: 'PyTorch', category: 'ML & Research' },
+  { id: 25, name: 'Git/GitHub', category: 'Tools' }, { id: 26, name: 'VS Code', category: 'Tools' }, { id: 27, name: 'npm', category: 'Tools' }, { id: 28, name: 'Postman', category: 'Tools' }, { id: 29, name: 'Vercel/Netlify', category: 'Tools' }
 ];
 
 // Typed one after another in the hero; untyped text stays as invisible placeholder so the layout doesn't jump
@@ -63,7 +78,7 @@ const glyphs: Record<string, Glyph[]> = {
 };
 
 const backdrops: Record<string, { grid?: boolean; dots?: boolean; circuit?: boolean; network?: boolean }> = {
-  home: { grid: true, circuit: true }, about: { dots: true }, skills: { circuit: true }, projects: { grid: true }, contact: { dots: true, network: true }
+  home: { grid: true, circuit: true }, about: { dots: true }, skills: { circuit: true }, projects: { grid: true }, certifications: { dots: true }, research: { circuit: true }, contact: { dots: true, network: true }
 };
 
 // Positions are in the 1000x600 drawing box, converted to percentages of the section
@@ -172,14 +187,14 @@ const skillCategories: [string, IconType][] = [['Languages', TbCode], ['Frontend
 const skillIcons: Record<string, [IconType, string?]> = {
   JavaScript: [SiJavascript, '#f7df1e'], C: [SiC, '#5c6bc0'], 'C++': [SiCplusplus, '#00599c'], Python: [SiPython, '#3776ab'], Java: [FaJava, '#f89820'],
   'C#': [TbBrandCSharp, '#9b4f96'], HTML5: [SiHtml5, '#e34f26'], CSS3: [SiCss3, '#1572b6'],
-  React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], Flutter: [SiFlutter, '#54c5f8'],
-  'Node.js': [SiNodedotjs, '#5fa04e'], Django: [SiDjango, '#44b78b'], Flask: [SiFlask],
+  React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], 'React Native': [SiReact, '#61dafb'],
+  'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#512bd4'], 'Spring Boot': [SiSpringboot, '#6db33f'],
   PostgreSQL: [SiPostgresql, '#4169e1'], MySQL: [SiMysql, '#00758f'], MongoDB: [SiMongodb, '#47a248'],
   'scikit-learn': [SiScikitlearn, '#f7931e'], TensorFlow: [SiTensorflow, '#ff6f00'], PyTorch: [SiPytorch, '#ee4c2c'],
   'Git/GitHub': [SiGit, '#f05032'], 'VS Code': [TbBrandVscode, '#007acc'], npm: [SiNpm, '#cb3837'], Postman: [SiPostman, '#ff6c37'], 'Vercel/Netlify': [SiVercel]
 };
 
-const sections = [['Home', 'home'], ['About', 'about'], ['Skills', 'skills'], ['Projects', 'projects'], ['Contact', 'contact']];
+const sections = [['Home', 'home'], ['About', 'about'], ['Skills', 'skills'], ['Projects', 'projects'], ['Certifications', 'certifications'], ['Research', 'research'], ['Contact', 'contact']];
 
 // Header + side dots. Own component so the active-section highlight re-renders only the navigation, not the page
 function Navigation() {
@@ -269,7 +284,7 @@ export default function Home() {
   // and a section reached from a nav link as the scroll arrives. Everything resets once fully off screen.
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const revealSelector = '.hero-description, .hero-buttons, .hero-copy > .socials, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
+    const revealSelector = '.hero-description, .hero-buttons, .hero-copy > .socials, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-card, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
     const reveal = (els: HTMLElement[], fromBelow: boolean) => els.filter(el => !el.classList.contains('in')).forEach((el, i) => {
       el.style.setProperty('--reveal-from', fromBelow ? '60px' : '-60px');
       el.style.setProperty('--reveal-delay', `${Math.min(i, 8) * 0.08}s`);
@@ -326,7 +341,11 @@ export default function Home() {
     } finally { setSending(false); }
   }
 
-  const grouped = skills.reduce<Record<string, Skill[]>>((groups, s) => { (groups[s.category] ||= []).push(s); return groups; }, {});
+  // Within a card, skills follow the order of skillIcons (so rows added to the database later still sit in place); unknown ones go last
+  const iconOrder = Object.keys(skillIcons);
+  const rank = (name: string) => { const i = iconOrder.indexOf(name); return i < 0 ? iconOrder.length : i; };
+  const grouped = [...skills].sort((a, b) => rank(a.name) - rank(b.name) || a.id - b.id)
+    .reduce<Record<string, Skill[]>>((groups, s) => { (groups[s.category] ||= []).push(s); return groups; }, {});
   // Known categories first in a fixed order, anything new from the database after them
   const skillGroups = [...skillCategories.map(([c]) => c), ...Object.keys(grouped).filter(c => !skillCategories.some(([k]) => k === c))]
     .filter(c => grouped[c]).map(c => [c, grouped[c]] as const);
@@ -391,11 +410,35 @@ export default function Home() {
       </div>
     </section>
 
+    <section className="page" id="certifications">
+      <TechBackdrop variant="certifications"/>
+      <div className="section-wrap">
+        <div className="page-heading"><p className="kicker">04 / CERTIFICATIONS</p><h2>Certifications &amp; Achievements</h2><p className="muted-text">Courses and credentials that back up what I build.</p></div>
+        <div className="cert-grid">{certifications.map((c, i) => <article className="cert-card" key={i}>
+          <div className="cert-icon"><Award size={22}/></div>
+          <div className="cert-body"><h3>{c.title}</h3><p>{c.issuer}</p><div className="cert-meta"><em>{c.date}</em>{c.credential_url && <a href={c.credential_url} target="_blank" rel="noreferrer">View Credential ↗</a>}</div></div>
+        </article>)}</div>
+      </div>
+    </section>
+
+    <section className="page" id="research">
+      <TechBackdrop variant="research"/>
+      <div className="section-wrap">
+        <div className="page-heading"><p className="kicker">05 / RESEARCH</p><h2>Research &amp; Publications</h2><p className="muted-text">Questions I&apos;ve explored in machine learning and data science.</p></div>
+        <div className="research-grid">{research.map((r, i) => <article className="research-card" key={i}>
+          <div className="research-top"><span className="cert-icon"><FlaskConical size={20}/></span><div><em>{r.venue}</em><small>{r.year}</small></div></div>
+          <h3>{r.title}</h3><p>{r.summary}</p>
+          <div className="tags">{r.tags.map(t => <span key={t}>{t}</span>)}</div>
+          {r.paper_url && <div className="project-links"><a href={r.paper_url} target="_blank" rel="noreferrer">Read Paper ↗</a></div>}
+        </article>)}</div>
+      </div>
+    </section>
+
     <section className="page contact-page" id="contact">
       <TechBackdrop variant="contact"/>
       <div className="section-wrap contact-grid">
         <div>
-          <p className="kicker">04 / GET IN TOUCH</p><h2>Let's work together</h2>
+          <p className="kicker">06 / GET IN TOUCH</p><h2>Let's work together</h2>
           <p className="lead">Open to internship opportunities, collaborations, or a friendly chat.</p>
           <a className="contact-line" href="mailto:ragibahsan@gmail.com"><Mail size={18}/><span><small>Email</small>ragibahsan@gmail.com</span></a>
           <div className="contact-line"><MapPin size={18}/><span><small>Location</small>Bangladesh</span></div>

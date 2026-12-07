@@ -53,10 +53,13 @@ select * from (values
   ('React', 'Frontend'),
   ('Next.js', 'Frontend'),
   ('Angular', 'Frontend'),
-  ('Flutter', 'Frontend'),
+  ('React Native', 'Frontend'),
   ('Node.js', 'Backend'),
+  ('Express', 'Backend'),
   ('Django', 'Backend'),
   ('Flask', 'Backend'),
+  ('.NET', 'Backend'),
+  ('Spring Boot', 'Backend'),
   ('PostgreSQL', 'Database'),
   ('MySQL', 'Database'),
   ('MongoDB', 'Database'),
@@ -73,3 +76,16 @@ where not exists (select 1 from skills);
 
 -- Make the Supabase REST API see the new tables immediately
 notify pgrst, 'reload schema';
+
+-- Flutter was replaced by React Native
+update skills set name = 'React Native' where name = 'Flutter'
+  and not exists (select 1 from skills where name = 'React Native');
+
+-- Skills added after the first seed: insert into an existing database only if missing
+insert into skills (name, category)
+select seed.name, seed.category from (values
+  ('Express', 'Backend'),
+  ('.NET', 'Backend'),
+  ('Spring Boot', 'Backend')
+) as seed(name, category)
+where not exists (select 1 from skills s where s.name = seed.name);

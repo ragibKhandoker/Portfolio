@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import Preloader from './Preloader';
 
 export const metadata: Metadata = {
   title: 'Ragib Ahsan | Portfolio',
@@ -12,5 +13,5 @@ const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=
 // Browser extensions (Grammarly, Edge autofill's fdprocessedid, ...) add attributes to <body>, buttons and inputs before
 // React hydrates; suppressHydrationWarning tells React to ignore those extra attributes on these elements.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body suppressHydrationWarning>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body suppressHydrationWarning><Preloader/>{children}</body></html>;
 }

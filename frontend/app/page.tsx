@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
 import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiNpm, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiTensorflow, SiVercel } from 'react-icons/si';
-import { TbBrain, TbBrandCSharp, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
+import { TbBrain, TbBrandPython, TbJson, TbNotebook, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
 import { ArrowRight, Award, Download, FlaskConical, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sun, X } from 'lucide-react';
 
 type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string };
@@ -119,7 +119,9 @@ const field = (name: string, value: React.ReactNode) => <div className="ind2">{s
 
 function AboutCode() {
   return <div className="code-float"><div className="code-card">
-    <div className="code-head"><span className="dot red"/><span className="dot yellow"/><span className="dot green"/><span className="code-file">about_me.py</span></div>
+    <div className="code-head"><span className="dot red"/><span className="dot yellow"/><span className="dot green"/>
+      <div className="code-tabs" aria-hidden="true"><span className="active"><TbBrandPython size={14}/>about_me.py</span><span><TbJson size={14}/>skills.json</span><span><TbNotebook size={14}/>research.ipynb</span></div>
+    </div>
     <pre className="code-body"><code>
       <div><span className="tk-kw">class</span> <span className="tk-cls">Developer</span>:</div>
       <div className="ind1"><span className="tk-kw">def</span> <span className="tk-fn">__init__</span>({self}):</div>
@@ -139,15 +141,45 @@ function AboutCode() {
       <div>me = <span className="tk-cls">Developer</span>()</div>
       <div><span className="tk-fn">print</span>(me.<span className="tk-fn">build</span>({str('data-driven products')}))<i className="caret code-caret"/></div>
     </code></pre>
+    <div className="code-status" aria-hidden="true"><span><i className="live-dot"/>main</span><span>Python 3.12</span><span>UTF-8</span><span className="code-status-ok">✓ 0 problems</span></div>
     <div className="code-badge"><Rocket size={18}/> Open to Opportunities</div>
   </div></div>;
 }
+
+// Runs fn once the preloader has finished (right away if it already has). Returns a cleanup for useEffect.
+function afterPreload(fn: () => (() => void) | void) {
+  let cleanup: (() => void) | void;
+  const run = () => { cleanup = fn(); };
+  if (document.documentElement.classList.contains('loaded')) run();
+  else window.addEventListener('preloader-done', run, { once: true });
+  return () => { window.removeEventListener('preloader-done', run); if (cleanup) cleanup(); };
+}
+
+// Counts up from 0 to `to` once the preloader is gone
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(to);
+  useEffect(() => afterPreload(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return; }
+    const start = performance.now();
+    let frame = 0;
+    const step = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - start) / 1400));
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }), [to]);
+  return <>{n}</>;
+}
+
+const heroTech: [string, IconType, string][] = [['Python', SiPython, '#4b8bbe'], ['TensorFlow', SiTensorflow, '#ff8a1f'], ['React', SiReact, '#61dafb'], ['Node.js', SiNodedotjs, '#6cc24a'], ['PostgreSQL', SiPostgresql, '#5b8def']];
 
 // Kept in its own component so the typing ticks re-render only this text, not the whole page (keeps scrolling smooth)
 function HeroIntro() {
   const [anim, setAnim] = useState({ cycle: 0, typed: 0 });
 
-  useEffect(() => {
+  useEffect(() => afterPreload(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setAnim({ cycle: 0, typed: Infinity }); return; }
     // Each cycle: type the name, then one role, then hold until the next cycle starts. Paused while the hero is off screen.
     const start = performance.now();
@@ -161,7 +193,7 @@ function HeroIntro() {
       setAnim(prev => prev.cycle === next.cycle && prev.typed === next.typed ? prev : next);
     }, 30);
     return () => { clearInterval(timer); observer.disconnect(); };
-  }, []);
+  }), []);
 
   // Part i of the hero text: typed letters, the blinking caret while it is being typed (or at the very end), then the hidden rest
   const heroParts = [...heroText, roles[anim.cycle % roles.length]];
@@ -177,19 +209,28 @@ function HeroIntro() {
   return <>
     <span className="eyebrow" aria-label="Hello, I am">✦ &nbsp; <span aria-hidden="true">{typedPart(0)}</span></span>
     <h1 aria-label="Khandoker Md. Ragib Ahsan"><span aria-hidden="true"><small>{typedPart(1)}</small> {typedPart(2)}<span className="accent">{typedPart(3)}</span></span></h1>
-    <p className="role"><span className="sr-only">{roles.join('. ')}</span><span aria-hidden="true">{typedPart(4)}</span></p>
+    <p className="role"><span className="role-prompt" aria-hidden="true">&gt;_</span><span className="sr-only">{roles.join('. ')}</span><span aria-hidden="true">{typedPart(4)}</span></p>
   </>;
 }
 
 // Skills: category order and heading icons, plus a brand icon (and brand colour) per technology.
 // Brands whose logo is black/white use the text colour so they stay visible in both themes.
 const skillCategories: [string, IconType][] = [['Languages', TbCode], ['Frontend', TbLayout], ['Backend', TbServer], ['Database', TbDatabase], ['ML & Research', TbBrain], ['Tools', TbTool]];
+// C# hexagon logo in the style of the C/C++ icons (icon libraries only ship a text-only "C#" mark)
+const CSharpIcon: IconType = ({ size = '1em', style }) => <svg width={size} height={size} viewBox="0 0 24 24" style={style} fill="currentColor" aria-hidden="true">
+  <path d="M12 1.5 21.1 6.75v10.5L12 22.5 2.9 17.25V6.75z"/>
+  <g fill="none" stroke="#fff" strokeLinecap="round">
+    <path d="M13.2 9.5A3.9 3.9 0 1 0 13.2 14.5" strokeWidth="2.1"/>
+    <path d="M16.3 9.9v4.2M18.4 9.9v4.2M15.3 11.2h4.1M15.3 12.8h4.1" strokeWidth="1.05"/>
+  </g>
+</svg>;
+
 const skillIcons: Record<string, [IconType, string?]> = {
-  JavaScript: [SiJavascript, '#f7df1e'], C: [SiC, '#5c6bc0'], 'C++': [SiCplusplus, '#00599c'], Python: [SiPython, '#3776ab'], Java: [FaJava, '#f89820'],
-  'C#': [TbBrandCSharp, '#9b4f96'], HTML5: [SiHtml5, '#e34f26'], CSS3: [SiCss3, '#1572b6'],
+  JavaScript: [SiJavascript, '#f7df1e'], C: [SiC, '#7986e0'], 'C++': [SiCplusplus, '#00599c'], Python: [SiPython, '#3776ab'], Java: [FaJava, '#f89820'],
+  'C#': [CSharpIcon, '#a75ec4'], HTML5: [SiHtml5, '#e34f26'], CSS3: [SiCss3, '#1572b6'],
   React: [SiReact, '#61dafb'], 'Next.js': [SiNextdotjs], Angular: [SiAngular, '#dd0031'], 'React Native': [SiReact, '#61dafb'],
-  'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#512bd4'], 'Spring Boot': [SiSpringboot, '#6db33f'],
-  PostgreSQL: [SiPostgresql, '#4169e1'], MySQL: [SiMysql, '#00758f'], MongoDB: [SiMongodb, '#47a248'],
+  'Node.js': [SiNodedotjs, '#5fa04e'], Express: [SiExpress], Django: [SiDjango, '#44b78b'], Flask: [SiFlask], '.NET': [SiDotnet, '#7b5cff'], 'Spring Boot': [SiSpringboot, '#6db33f'],
+  PostgreSQL: [SiPostgresql, '#5b8def'], MySQL: [SiMysql, '#3fa2cf'], MongoDB: [SiMongodb, '#47a248'],
   'scikit-learn': [SiScikitlearn, '#f7931e'], TensorFlow: [SiTensorflow, '#ff6f00'], PyTorch: [SiPytorch, '#ee4c2c'],
   'Git/GitHub': [SiGit, '#f05032'], 'VS Code': [TbBrandVscode, '#007acc'], npm: [SiNpm, '#cb3837'], Postman: [SiPostman, '#ff6c37'], 'Vercel/Netlify': [SiVercel]
 };
@@ -214,6 +255,40 @@ function Navigation() {
     try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
   }
 
+  // The gradient pill sits under the hovered link, otherwise under the active one
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const lit = hovered ?? active;
+  useEffect(() => {
+    const measure = () => {
+      const link = navRef.current?.querySelector<HTMLElement>(`a[href="#${lit}"]`);
+      if (link) setPill({ x: link.offsetLeft, w: link.offsetWidth });
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, [lit]);
+
+  // Solid background once the page scrolls, and the reading-progress line along the navbar's bottom edge
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const header = headerRef.current;
+      if (!header) return;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      header.classList.toggle('scrolled', scrollY > 20);
+      header.style.setProperty('--progress', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+  }, []);
+
   // Highlight the nav item of the section that fills most of the screen
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -224,13 +299,16 @@ function Navigation() {
   }, []);
 
   return <>
-    <header className="topbar">
-      <a className="brand" href="#home"><span className="brand-mark">RA</span>Portfolio</a>
-      <nav className={menuOpen ? 'nav nav-open' : 'nav'}>{sections.map(([label, id]) => <a key={id} href={`#${id}`} className={active === id ? 'active' : ''} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav>
+    <header className="topbar" ref={headerRef}>
+      <a className="brand" href="#home" aria-label="Ragib Ahsan, back to top"><span className="brand-mark">RA</span><span className="brand-text"><strong>Ragib Ahsan</strong><small><i className="live-dot"/>Open to opportunities</small></span></a>
+      <nav ref={navRef} className={menuOpen ? 'nav nav-open' : 'nav'} onMouseLeave={() => setHovered(null)}>
+        <span className="nav-pill" aria-hidden="true" style={pill ? { width: pill.w, transform: `translateX(${pill.x}px)`, opacity: 1 } : undefined}/>
+        {sections.map(([label, id]) => <a key={id} href={`#${id}`} className={[active === id && 'active', lit === id && 'lit'].filter(Boolean).join(' ')} aria-current={active === id ? 'true' : undefined} onMouseEnter={() => setHovered(id)} onFocus={() => setHovered(id)} onBlur={() => setHovered(null)} onClick={() => setMenuOpen(false)}>{label}</a>)}
+      </nav>
       <div className="topbar-actions">
-        <button suppressHydrationWarning className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>{theme === 'dark' ? <Sun size={17}/> : <Moon size={17}/>}</button>
-        <a className="button button-small" href="/resume.pdf" download aria-label="Download Resume"><span className="resume-label">Download Resume</span> <Download size={14}/></a>
-        <button suppressHydrationWarning className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
+        <button suppressHydrationWarning className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>{theme === 'dark' ? <Sun key="sun" size={17}/> : <Moon key="moon" size={17}/>}</button>
+        <a className="button button-small resume-btn" href="/resume.pdf" download aria-label="Download Resume"><span className="resume-label">Download Resume</span> <Download size={14}/></a>
+        <button suppressHydrationWarning className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
       </div>
     </header>
 
@@ -256,6 +334,9 @@ export default function Home() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({ lerp: 0.08, smoothWheel: true, autoRaf: true });
+    // No scrolling behind the preloader
+    lenis.stop();
+    const stopWaiting = afterPreload(() => lenis.start());
     const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     function onClick(e: MouseEvent) {
       const link = (e.target as Element).closest?.('a[href^="#"]');
@@ -269,7 +350,28 @@ export default function Home() {
       lenis.scrollTo(target, { offset: -topbar, duration: 1.8, easing: easeInOutCubic });
     }
     document.addEventListener('click', onClick);
-    return () => { document.removeEventListener('click', onClick); lenis.destroy(); };
+    return () => { stopWaiting(); document.removeEventListener('click', onClick); lenis.destroy(); };
+  }, []);
+
+  // Hero: a soft spotlight follows the cursor and the portrait tilts toward it (mouse only, not touch or reduced motion)
+  useEffect(() => {
+    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hero = document.getElementById('home');
+    if (!hero) return;
+    let frame = 0, x = 0, y = 0;
+    const apply = () => {
+      frame = 0;
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', `${x - r.left}px`);
+      hero.style.setProperty('--my', `${y - r.top}px`);
+      hero.style.setProperty('--ry', `${((x - r.left) / r.width - 0.5) * 10}deg`);
+      hero.style.setProperty('--rx', `${-((y - r.top) / r.height - 0.5) * 8}deg`);
+    };
+    const onMove = (e: MouseEvent) => { x = e.clientX; y = e.clientY; if (!frame) frame = requestAnimationFrame(apply); };
+    const onLeave = () => { hero.style.setProperty('--rx', '0deg'); hero.style.setProperty('--ry', '0deg'); };
+    hero.addEventListener('mousemove', onMove);
+    hero.addEventListener('mouseleave', onLeave);
+    return () => { hero.removeEventListener('mousemove', onMove); hero.removeEventListener('mouseleave', onLeave); cancelAnimationFrame(frame); };
   }, []);
 
   // Background animations only run while their section is on screen
@@ -282,9 +384,9 @@ export default function Home() {
   // Headings, text and cards float into place: from below when scrolling down, from above when scrolling up. A whole
   // section reveals in sequence when it reaches the middle of the screen, a single element once it is clearly on screen,
   // and a section reached from a nav link as the scroll arrives. Everything resets once fully off screen.
-  useEffect(() => {
+  useEffect(() => afterPreload(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const revealSelector = '.hero-description, .hero-buttons, .hero-copy > .socials, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-card, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
+    const revealSelector = '.hero-badge, .hero-description, .hero-buttons, .hero-meta, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-card, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
     const reveal = (els: HTMLElement[], fromBelow: boolean) => els.filter(el => !el.classList.contains('in')).forEach((el, i) => {
       el.style.setProperty('--reveal-from', fromBelow ? '60px' : '-60px');
       el.style.setProperty('--reveal-delay', `${Math.min(i, 8) * 0.08}s`);
@@ -325,7 +427,7 @@ export default function Home() {
       els.forEach(el => { el.classList.add('reveal'); byElement.observe(el); hide.observe(el); });
     });
     return () => { bySection.disconnect(); byElement.disconnect(); hide.disconnect(); window.removeEventListener('section-nav', onNav); clearTimeout(pendingTimer); };
-  }, []);
+  }), []);
 
   async function submitContact(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); setSending(true); setStatus('');
@@ -355,15 +457,37 @@ export default function Home() {
 
     <section className="page hero" id="home">
       <TechBackdrop variant="home"/>
+      <div className="hero-aurora" aria-hidden="true"><span/><span/><span/></div>
+      <div className="hero-spotlight" aria-hidden="true"/>
       <div className="section-wrap hero-inner">
         <div className="hero-copy">
+          <div className="hero-badge"><i className="live-dot"/>Available for internships &amp; collaborations<span className="hero-badge-sep"/><MapPin size={12}/>Bangladesh</div>
           <HeroIntro/>
-          <p className="hero-description">I build data-driven solutions and web applications that create real impact. I enjoy Machine Learning, Data Science, and building scalable web systems.</p>
-          <div className="hero-buttons"><a className="button" href="#projects">View My Projects <ArrowRight size={16}/></a><a className="button button-outline" href="#contact">Contact Me <Mail size={15}/></a></div>
-          <div className="socials"><a href="https://github.com/" aria-label="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href="https://linkedin.com/" aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a><a href="mailto:ragibahsan@gmail.com" aria-label="Email"><Mail/></a></div>
+          <p className="hero-description">I build <strong>data-driven solutions</strong> and <strong>web applications</strong> that create real impact. I enjoy <strong>Machine Learning</strong>, <strong>Data Science</strong>, and building scalable web systems.</p>
+          <div className="hero-buttons"><a className="button button-glow" href="#projects">View My Projects <ArrowRight size={16}/></a><a className="button button-outline button-glass" href="#contact">Contact Me <Mail size={15}/></a></div>
+          <div className="hero-meta">
+            <dl className="hero-stats">
+              <div><dt>Technologies</dt><dd><CountUp to={skills.length}/>+</dd></div>
+              <div><dt>Featured projects</dt><dd><CountUp to={projects.length}/></dd></div>
+              <div><dt>BRAC University</dt><dd>CSE</dd></div>
+            </dl>
+            <div className="socials"><a href="https://github.com/" aria-label="GitHub" title="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href="https://linkedin.com/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a><a href="mailto:ragibahsan@gmail.com" aria-label="Email" title="Email"><Mail/></a></div>
+          </div>
         </div>
-        <div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="portrait"><img src="/profile.png" alt="Khandoker Md. Ragib Ahsan" width={435} height={551}/></div><div className="floating-card"><span>✳</span><p>Turning Data<br/>into Insights<br/>and Ideas into<br/>Real Solutions.</p><b>⌁⌁⌁⌁⌁</b></div><div className="tech-floater"><span>Python</span><span>TensorFlow</span><span>React</span><span>Node.js</span><span>PostgreSQL</span></div></div>
+        <div className="hero-art">
+          <div className="hero-stage">
+            <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
+            <div className="portrait-wrap">
+              <div className="portrait"><img src="/profile.png" alt="Khandoker Md. Ragib Ahsan" width={435} height={551}/><span className="portrait-scan" aria-hidden="true"/></div>
+              <i className="hud hud-tl" aria-hidden="true"/><i className="hud hud-tr" aria-hidden="true"/><i className="hud hud-bl" aria-hidden="true"/><i className="hud hud-br" aria-hidden="true"/>
+              <div className="portrait-tag"><i className="live-dot"/><span><b>Ragib Ahsan</b><small>Data Scientist · ML Engineer</small></span></div>
+            </div>
+            <div className="floating-card"><span>✳</span><p>Turning Data<br/>into Insights<br/>and Ideas into<br/>Real Solutions.</p><div className="mini-chart" aria-hidden="true">{[38, 62, 48, 80, 66, 94].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${i * -0.35}s` }}/>)}</div></div>
+            <div className="tech-floater">{heroTech.map(([name, Icon, color]) => <span key={name}><Icon size={13} style={{ color }}/>{name}</span>)}</div>
+          </div>
+        </div>
       </div>
+      <a className="scroll-cue" href="#about" aria-label="Scroll to About"><span className="mouse"><i/></span>Scroll</a>
     </section>
 
     <section className="page" id="about">
@@ -371,14 +495,14 @@ export default function Home() {
       <div className="section-wrap about-grid">
         <div>
           <p className="kicker">01 / ABOUT ME</p>
-          <h2>A little bit about me</h2>
+          <h2>A little bit <span className="h2-accent">about me</span></h2>
           <div className="about-text">
             <p className="lead">I&apos;m a <mark>Computer Science</mark> student at <mark>BRAC University</mark>. I enjoy exploring <mark>data</mark>, building <mark>intelligent systems</mark>, and creating user-friendly <mark>web applications</mark> that solve real-world problems.</p>
             <p className="muted-text">My work covers the whole journey of a data product: collecting and cleaning data, finding patterns through analysis and visualisation, training and evaluating machine-learning models, and then putting them in people&apos;s hands through fast, responsive web apps built with React, Next.js and Node.js. I love learning new tools, writing clean and maintainable code, and working with teams to turn ideas into products that make a real difference.</p>
           </div>
           <div className="info-card">
-            <h3><GraduationCap size={16}/>Education</h3>
-            <ol className="edu-list">{education.map(({ level, school, period }) => <li key={level}><div className="edu-top"><strong>{level}</strong>{period && <em>{period}</em>}</div><span>{school}</span></li>)}</ol>
+            <h3><span className="info-ico"><GraduationCap size={16}/></span>Education<span className="info-count">{education.length} milestones</span></h3>
+            <ol className="edu-list">{education.map(({ level, school, period }, i) => <li key={level} className={i === 0 ? 'current' : undefined}><div className="edu-top"><strong>{level}</strong>{period && <em>{period}</em>}</div><span>{school}</span></li>)}</ol>
           </div>
         </div>
         <AboutCode/>
@@ -395,7 +519,7 @@ export default function Home() {
             <h3><CategoryIcon size={18}/>{category}</h3>
             <div className="skill-list">{items.map(s => {
               const [Icon, color] = skillIcons[s.name] ?? [];
-              return <span className="skill-chip" key={s.id}>{Icon ? <Icon size={18} style={color ? { color } : undefined}/> : <b>{s.name.slice(0, 1)}</b>}{s.name}</span>;
+              return <span className="skill-chip" key={s.id}><i className="skill-ico">{Icon ? <Icon size={17} style={color ? { color } : undefined}/> : <b>{s.name.slice(0, 1)}</b>}</i>{s.name}</span>;
             })}</div>
           </div>;
         })}</div>

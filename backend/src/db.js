@@ -54,14 +54,18 @@ export async function getSkills() {
   return supabase ? fromSupabase('skills', 'id') : readJson('skills');
 }
 
+/** Saves a contact message (status "new") and returns its id and time. */
 export async function saveContactMessage(message) {
   if (supabase) {
-    const { error } = await supabase.from('contact_messages').insert(message);
+    const { data, error } = await supabase.from('contact_messages').insert(message).select('id, created_at').single();
     if (error) throw error;
-    return;
+    return { id: data.id, createdAt: new Date(data.created_at) };
   }
   let messages = [];
   try { messages = await readJson('messages'); } catch { /* first message */ }
-  messages.push({ id: messages.length + 1, ...message, created_at: new Date().toISOString() });
+  const now = new Date().toISOString();
+  const saved = { id: messages.length + 1, ...message, status: 'new', created_at: now, updated_at: now };
+  messages.push(saved);
   await writeFile(dataFile('messages'), JSON.stringify(messages, null, 2));
+  return { id: saved.id, createdAt: new Date(now) };
 }

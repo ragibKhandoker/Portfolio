@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const NAME = 'RAGIB AHSAN';
 const MIN_MS = 2200;   // shortest time the intro is shown, so the animation can play out
@@ -8,9 +9,22 @@ const MAX_MS = 7000;   // never block the site longer than this, even on a slow 
 const EXIT_MS = 1000;  // matches the .preloader.exit transition in globals.css
 const stages: [number, string][] = [[0, 'Loading data'], [30, 'Training models'], [60, 'Compiling projects'], [90, 'Rendering UI'], [100, 'Ready']];
 
+// The intro plays only when the site is opened on the home page. Opened on another page (a project's details), the
+// page is marked loaded at once. The choice is made once, so moving between pages later never replays the intro.
+export default function Preloader() {
+  const pathname = usePathname();
+  const [onHome] = useState(pathname === '/');
+  useEffect(() => {
+    if (onHome) return;
+    document.documentElement.classList.add('loaded');
+    window.dispatchEvent(new Event('preloader-done'));
+  }, [onHome]);
+  return onHome ? <Intro/> : null;
+}
+
 // Full-screen intro shown on first load. It is server-rendered, so it covers the page before any script runs.
 // When it finishes it adds `loaded` to <html> and fires `preloader-done`, which starts the page's own animations.
-export default function Preloader() {
+function Intro() {
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<'loading' | 'exit' | 'gone'>('loading');
 

@@ -7,7 +7,18 @@ import { FaJava } from 'react-icons/fa';
 import { SiAngular, SiC, SiCplusplus, SiCss3, SiDjango, SiDocker, SiDotnet, SiExpress, SiFlask, SiGit, SiHtml5, SiJavascript, SiLinux, SiMongodb, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPostman, SiPython, SiPytorch, SiReact, SiScikitlearn, SiSpringboot, SiSupabase, SiTensorflow, SiVercel, SiVuedotjs } from 'react-icons/si';
 import { TbBrain, TbBrandPython, TbJson, TbNotebook, TbBrandVscode, TbCode, TbDatabase, TbLayout, TbServer, TbTool } from 'react-icons/tb';
 import Image from 'next/image';
-import { ArrowRight, ArrowUpRight, Award, ChevronDown, ChevronLeft, ChevronRight, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Moon, Rocket, Send, Sparkles, Sun, X } from 'lucide-react';
+import Link from 'next/link';
+import { detailsHref } from './projectDetails';
+import { ArrowRight, ArrowUpRight, Award, ChevronDown, ChevronLeft, ChevronRight, Download, FlaskConical, Github, Globe, GraduationCap, Linkedin, Mail, MapPin, Menu, Phone, Moon, Rocket, Send, Sparkles, Sun, X } from 'lucide-react';
+
+// Contact details, used in the hero and the contact section
+const EMAIL = 'ragibahsan799@gmail.com';
+const PHONE = '+8801710003856';
+const PHONE_LABEL = '+880 1710-003856';
+const GITHUB = 'https://github.com/ragibKhandoker';
+const LINKEDIN = 'https://www.linkedin.com/in/khandoker-md-ragib-ahsan-277136314/';
+// Shown as /handle, without LinkedIn's trailing numeric id (linkedin.com/in/<handle>-123456)
+const LINKEDIN_HANDLE = (h => h ? `/${h.replace(/-\d+$/, '')}` : 'LinkedIn')(LINKEDIN.match(/\/in\/([^/?#]+)/)?.[1]);
 
 type Project = { id: number; title: string; description: string; technologies: string[]; project_url?: string; github_url?: string; image_url?: string };
 type Skill = { id: number; name: string; category: string };
@@ -298,6 +309,18 @@ function ProjectStat({ p }: { p: Project }) {
   return stat ? <div className="pj-stat"><Sparkles size={15}/><b>{stat.value}</b><span>{stat.label}</span></div> : null;
 }
 
+// Title that opens the project's own details page, when it has one
+function ProjectTitle({ p }: { p: Project }) {
+  const href = detailsHref(p.title);
+  return <h3>{href ? <Link href={href}>{p.title}</Link> : p.title}</h3>;
+}
+
+// "View details" link to the project's case-study page
+function DetailsLink({ p }: { p: Project }) {
+  const href = detailsHref(p.title);
+  return href ? <Link className="pj-details" href={href}>View project details<ArrowRight size={15}/></Link> : null;
+}
+
 // Source and live-demo links; a missing link shows greyed out
 function ProjectLinks({ p }: { p: Project }) {
   const links: [string | undefined, string, React.ReactNode, string][] = [
@@ -323,9 +346,10 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
     <BrowserShot p={p} i={i}/>
     <div className="pj-body">
       <div className="pj-meta"><b>{num(i)}</b></div>
-      <h3>{p.title}</h3>
+      <ProjectTitle p={p}/>
       <p>{p.description}</p>
       <ProjectStat p={p}/>
+      <DetailsLink p={p}/>
       <ProjectLinks p={p}/>
     </div>
   </article>;
@@ -361,9 +385,10 @@ function ProjectShowcase({ projects }: { projects: Project[] }) {
         <BrowserShot p={p} i={i} feature/>
         <div className="pj-body">
           <div className="pj-meta"><b>{num(i)}</b><span className="pj-star">Featured</span></div>
-          <h3>{p.title}</h3>
+          <ProjectTitle p={p}/>
           <p>{p.description}</p>
           <ProjectStat p={p}/>
+          <DetailsLink p={p}/>
           <ProjectLinks p={p}/>
         </div>      </article>)}</div>}
     <div className="pj-grid">{projects.slice(featured).map((p, j) => <ProjectCard key={p.id} p={p} i={j + featured}/>)}</div>
@@ -509,7 +534,7 @@ function Navigation() {
 export default function Home() {
   const [projects, setProjects] = useState(initialProjects);
   const [skills, setSkills] = useState(initialSkills);
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [status, setStatus] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -619,15 +644,20 @@ export default function Home() {
     return () => { bySection.disconnect(); byElement.disconnect(); hide.disconnect(); window.removeEventListener('section-nav', onNav); clearTimeout(pendingTimer); };
   }), []);
 
+  // Sends the form to the backend (POST /api/contact), which saves it and emails a notification.
+  // `website` is a hidden honeypot field: people leave it empty, spam bots fill it in.
   async function submitContact(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setSending(true); setStatus('');
+    e.preventDefault();
+    if (sending) return; // one submission at a time
+    setSending(true); setStatus('');
     try {
-      const response = await fetch(`${API}/portfolio/contact`, {
+      const response = await fetch(`${API}/contact`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Message could not be sent.');
-      setStatus('Message sent successfully!'); setForm({ name: '', email: '', subject: '', message: '' });
+      }).catch(() => { throw new Error('Could not reach the server. Check your connection and try again.'); });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'Message could not be sent. Please try again.');
+      setStatus(data.message || 'Message sent successfully!');
+      setForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Message could not be sent.');
     } finally { setSending(false); }
@@ -660,7 +690,7 @@ export default function Home() {
               <div><dt>Featured projects</dt><dd><CountUp to={projects.length}/></dd></div>
               <div><dt>BRAC University</dt><dd>CSE</dd></div>
             </dl>
-            <div className="socials"><a href="https://github.com/" aria-label="GitHub" title="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href="https://linkedin.com/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a><a href="mailto:ragibahsan@gmail.com" aria-label="Email" title="Email"><Mail/></a></div>
+            <div className="socials"><a href={GITHUB} aria-label="GitHub" title="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href={LINKEDIN} aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a><a href={`mailto:${EMAIL}`} aria-label="Email" title="Email"><Mail/></a></div>
           </div>
         </div>
         <div className="hero-art">
@@ -718,7 +748,7 @@ export default function Home() {
     <section className="page" id="projects">
       <TechBackdrop variant="projects"/>
       <div className="section-wrap">
-        <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href="https://github.com/ragibKhandoker" target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
+        <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href={GITHUB} target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
         <ProjectShowcase projects={projects}/>
         <OtherProjects projects={otherProjects} startAt={projects.length}/>
       </div>
@@ -751,11 +781,15 @@ export default function Home() {
         <div>
           <p className="kicker">06 / GET IN TOUCH</p><h2>Let's work together</h2>
           <p className="lead">Open to internship opportunities, collaborations, or a friendly chat.</p>
-          <a className="contact-line" href="mailto:ragibahsan@gmail.com"><Mail size={18}/><span><small>Email</small>ragibahsan@gmail.com</span></a>
-          <div className="contact-line"><MapPin size={18}/><span><small>Location</small>Bangladesh</span></div>
-          <div className="socials"><a href="https://github.com/" aria-label="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href="https://linkedin.com/" aria-label="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a></div>
+          <ul className="contact-lines">
+            <li><a className="contact-line" href={`tel:${PHONE}`} aria-label={`Phone ${PHONE_LABEL}`}><Phone size={18}/>{PHONE_LABEL}</a></li>
+            <li><a className="contact-line" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}><Mail size={18}/>{EMAIL}</a></li>
+            <li><a className="contact-line" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn profile"><Linkedin size={18}/>{LINKEDIN_HANDLE}</a></li>
+            <li><a className="contact-line" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={18}/>/{GITHUB.split('/').pop()}</a></li>
+            <li><span className="contact-line"><MapPin size={18}/>Bangladesh</span></li>
+          </ul>
         </div>
-        <form className="contact-form" onSubmit={submitContact}><div className="form-row"><input suppressHydrationWarning placeholder="Your name" aria-label="Your name" minLength={2} maxLength={100} required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/><input suppressHydrationWarning type="email" placeholder="Email address" aria-label="Email address" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></div><input suppressHydrationWarning placeholder="Subject (optional)" aria-label="Subject" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })}/><textarea suppressHydrationWarning placeholder="Your message..." aria-label="Your message" minLength={10} maxLength={5000} required rows={7} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}/><button suppressHydrationWarning className="button" disabled={sending}>{sending ? 'Sending…' : 'Send Message'} <Send size={14}/></button>{status && <small role="status" className="status">{status}</small>}</form>
+        <form className="contact-form" onSubmit={submitContact}><div className="form-row"><input suppressHydrationWarning placeholder="Your name" aria-label="Your name" minLength={2} maxLength={100} required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/><input suppressHydrationWarning type="email" placeholder="Email address" aria-label="Email address" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></div><input suppressHydrationWarning placeholder="Subject (optional)" aria-label="Subject" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })}/><input className="hp-field" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })}/><textarea suppressHydrationWarning placeholder="Your message..." aria-label="Your message" minLength={10} maxLength={5000} required rows={7} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}/><button suppressHydrationWarning className="button" disabled={sending}>{sending ? 'Sending…' : 'Send Message'} <Send size={14}/></button>{status && <small role="status" className="status">{status}</small>}</form>
       </div>
       <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">RA</span>Ragib Ahsan</a><span>Designed with intention. Built with curiosity.</span><a className="text-link" href="#home">Back to top ↑</a></footer>
     </section>

@@ -3,6 +3,8 @@ import http from 'node:http';
 import express from 'express';
 import cors from 'cors';
 import portfolioRoutes from './routes/portfolio.js';
+import contactRoutes from './routes/contact.js';
+import { emailEnabled, verifyEmail } from './email.js';
 import { storageMode, checkConnection, supabaseConfigError } from './db.js';
 import { runMigrations } from './migrate.js';
 
@@ -18,6 +20,8 @@ app.get('/api/health', async (_req, res) => {
   const db = await checkConnection();
   res.status(db.ok ? 200 : 503).json({ success: db.ok, service: SERVICE_NAME, storage: storageMode, ...(db.errors && { errors: db.errors }), ...(supabaseConfigError && { configError: supabaseConfigError }) });
 });
+app.use('/api/contact', contactRoutes);
+app.use('/api/portfolio/contact', contactRoutes); // older path, kept so a deployed frontend keeps working
 app.use('/api/portfolio', portfolioRoutes);
 
 app.use((_req, res) => res.status(404).json({ success: false, message: 'Route not found.' }));
@@ -81,8 +85,19 @@ function handlePortInUse() {
   });
 }
 
+async function logEmailStatus() {
+  if (!emailEnabled) {
+    console.log('⚠️  Email notifications off (EMAIL_USER / EMAIL_APP_PASSWORD missing): contact messages are only saved.');
+    return;
+  }
+  const mail = await verifyEmail();
+  if (mail.ok) console.log(`✅ Gmail connected: contact messages are emailed to ${mail.receiver}`);
+  else console.log(`❌ Gmail login failed: ${mail.reason}. Messages are still saved.`);
+}
+
 async function startServer() {
   await logDatabaseStatus();
+  await logEmailStatus();
 
   const server = app.listen(PORT, () => {
     console.log('\n======================================================');

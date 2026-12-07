@@ -201,3 +201,24 @@ update projects set description = 'A community food donation platform that conne
 where title = 'ShareMeal' and description = 'A food donation and distribution platform designed to connect communities.';
 update projects set description = 'BreastCare, a breast cancer detection web app: a patient uploads a mammogram and gets an estimated Benign or Malignant result with a heatmap of the regions behind it, then chooses which doctors can see the report. Patients can also find breast surgeons, book appointments and learn from a Knowledge Hub.'
 where title = 'Breast Cancer Detection (ML)' and description = 'A comparative study of machine-learning models with a web-based implementation.';
+
+-- Contact messages: a status to track replies (new -> read -> replied) and when a message last changed.
+-- Change the status in the Supabase table editor; updated_at follows automatically.
+alter table contact_messages add column if not exists status text not null default 'new';
+alter table contact_messages add column if not exists updated_at timestamptz not null default now();
+do $$ begin
+  alter table contact_messages add constraint contact_messages_status_check check (status in ('new', 'read', 'replied'));
+exception when duplicate_object then null;
+end $$;
+
+create or replace function set_updated_at() returns trigger language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists contact_messages_updated_at on contact_messages;
+create trigger contact_messages_updated_at before update on contact_messages
+  for each row execute function set_updated_at();
+
+notify pgrst, 'reload schema';

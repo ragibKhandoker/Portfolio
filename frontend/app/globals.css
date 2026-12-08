@@ -605,7 +605,7 @@ a.contact-line:hover{color:var(--accent)}
 a.contact-line:hover>svg{transform:scale(1.12)}
 .contact-form{display:grid;gap:14px;padding:28px;border:1px solid var(--card-border);border-radius:18px;background:linear-gradient(160deg,var(--card-a),var(--card-b));box-shadow:var(--card-shadow),0 20px 60px var(--shadow)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.contact-form input,.contact-form textarea{width:100%;background:var(--field-bg);border:1px solid var(--field-border);color:var(--text);border-radius:11px;padding:14px 15px;outline:none;font-size:14.5px;resize:vertical;transition:border-color .2s,box-shadow .2s}
+.contact-form input,.contact-form textarea{width:100%;background:var(--field-bg);border:1px solid var(--field-border);color:var(--text);border-radius:11px;padding:14px 15px;outline:none;font-size:14.5px;resize:none;transition:border-color .2s,box-shadow .2s}
 .contact-form input:hover,.contact-form textarea:hover{border-color:var(--field-hover)}
 .contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--field-text-hint);opacity:1}
 .contact-form input:focus,.contact-form textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf633}

@@ -869,20 +869,27 @@ a.contact-line:hover>svg{transform:scale(1.12)}
    the normal text cursor. Above everything, including the preloader, and never blocks clicks. */
 html.cc-on,html.cc-on *{cursor:none!important}
 html.cc-on :is(input:not([type=submit],[type=button],[type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]){cursor:text!important}
-.cc-dot,.cc-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform}
-html.cc-on .cc-dot,html.cc-on .cc-ring{display:block}
-.cc-dot,.cc-ring{display:none}
-.cc-dot{width:6px;height:6px;background:var(--accent);box-shadow:0 0 10px var(--accent),0 0 2px var(--accent);transition:opacity .25s,width .25s,height .25s}
-.cc-ring{width:34px;height:34px;border:1.5px solid color-mix(in srgb,var(--accent) 70%,transparent);
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%);
-  box-shadow:0 0 18px -4px color-mix(in srgb,var(--accent) 60%,transparent);
-  transition:opacity .3s,background-color .3s,border-color .3s,border-width .3s,box-shadow .3s}
+.cc-dot,.cc-ring,.cc-trail i{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform;display:none}
+html.cc-on .cc-dot,html.cc-on .cc-ring,html.cc-on .cc-trail i{display:block}
+/* Dot: a white-hot core with a purple-teal glow, so it never looks like the page's decorative dots */
+.cc-dot{width:8px;height:8px;background:#fff;box-shadow:0 0 0 2px var(--accent),0 0 12px 3px var(--accent),0 0 22px 6px color-mix(in srgb,var(--badge-line) 45%,transparent);transition:opacity .25s}
+/* Ring: a spinning purple-to-teal gradient border with a faint glass fill */
+.cc-ring{width:38px;height:38px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 10%,transparent),transparent 72%);
+  box-shadow:0 0 22px -4px color-mix(in srgb,var(--accent) 70%,transparent);transition:opacity .3s,background-color .3s,box-shadow .3s}
+.cc-ring::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;
+  background:conic-gradient(var(--accent),var(--badge-line),transparent 70%,var(--accent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:cc-spin 1.6s linear infinite}
+@keyframes cc-spin{to{transform:rotate(1turn)}}
+/* Trail: fading glowing dots behind the pointer */
+.cc-trail i{width:8px;height:8px;z-index:2147482998;background:linear-gradient(135deg,var(--accent),var(--badge-line));box-shadow:0 0 12px 2px var(--accent)}
 html.cc-visible .cc-dot,html.cc-visible .cc-ring{opacity:1}
-/* Over a link or button: the ring fills with a soft glow and the dot shrinks into it */
-html.cc-hover .cc-ring{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);
-  box-shadow:0 0 26px -2px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 30%,transparent)}
-html.cc-hover .cc-dot{opacity:.9;box-shadow:0 0 14px 2px var(--accent)}
-html.cc-down .cc-ring{border-width:2.5px;background:color-mix(in srgb,var(--accent) 26%,transparent)}
+html:not(.cc-visible) .cc-trail i,html.cc-text .cc-trail i{opacity:0!important}
+/* Over a link or button: the ring fills with glow and spins faster */
+html.cc-hover .cc-ring{background:color-mix(in srgb,var(--accent) 18%,transparent);
+  box-shadow:0 0 30px 0 color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 14px color-mix(in srgb,var(--badge-line) 35%,transparent)}
+html.cc-hover .cc-ring::before{padding:2.5px;animation-duration:.8s}
+html.cc-down .cc-ring{background:color-mix(in srgb,var(--accent) 30%,transparent)}
 /* In a text field the custom cursor steps aside */
 html.cc-text .cc-dot,html.cc-text .cc-ring{opacity:0}
 /* Click: ripple and sparks */

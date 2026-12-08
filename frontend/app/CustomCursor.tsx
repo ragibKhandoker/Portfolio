@@ -7,21 +7,25 @@ import { useEffect, useRef } from 'react';
 // element's centre; a click sends out a ripple and a few sparks. In text fields the normal text cursor comes back.
 // Mouse only (not touch), and off for reduced motion: then the normal cursor is kept.
 const INTERACTIVE = 'a,button,[role="button"],label,summary,select,input[type="submit"],input[type="button"],input[type="checkbox"],input[type="radio"],.pj-card,.cert-slide,[data-cursor]';
+const TRAIL = 12; // glowing dots that trail behind the pointer
 const TEXT = 'input:not([type="submit"],[type="button"],[type="checkbox"],[type="radio"],[type="range"]),textarea,[contenteditable="true"]';
 
 export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const html = document.documentElement;
     const dot = dotRef.current!, ring = ringRef.current!;
+    const tails = Array.from(trailRef.current!.children) as HTMLElement[];
+    const trail = tails.map(() => ({ x: -100, y: -100 }));
     html.classList.add('cc-on');
 
     const mouse = { x: -100, y: -100 };
     const pos = { x: -100, y: -100 }, vel = { x: 0, y: 0 };
-    let size = 34, sizeTarget = 34;
+    let size = 38, sizeTarget = 38;
     let target: Element | null = null, inText = false, shown = false, down = false;
     let frame = 0, running = false, lastMove = 0;
 
@@ -36,7 +40,7 @@ export default function CustomCursor() {
       if (hit) {
         const r = hit.getBoundingClientRect();
         sizeTarget = Math.min(Math.max(Math.max(r.width, r.height) * 0.9, 50), 64);
-      } else sizeTarget = 34;
+      } else sizeTarget = 38;
     };
 
     const tick = (now: number) => {
@@ -61,10 +65,20 @@ export default function CustomCursor() {
       const ang = Math.atan2(vel.y, vel.x) * 180 / Math.PI;
       ring.style.width = ring.style.height = `${size}px`;
       ring.style.transform = `translate3d(${pos.x - size / 2}px,${pos.y - size / 2}px,0) rotate(${ang}deg) scale(${1 + stretch},${1 - stretch * 0.6})`;
-      dot.style.transform = `translate3d(${mouse.x - 3}px,${mouse.y - 3}px,0)`;
+      dot.style.transform = `translate3d(${mouse.x - 4}px,${mouse.y - 4}px,0)`;
+
+      // Trail: each dot eases toward the one ahead, so the line bends and shrinks into the pointer when it stops
+      let lead = mouse;
+      trail.forEach((t, i) => {
+        t.x += (lead.x - t.x) * 0.45; t.y += (lead.y - t.y) * 0.45;
+        const k = 1 - i / TRAIL;
+        tails[i].style.transform = `translate3d(${t.x - 4}px,${t.y - 4}px,0) scale(${(0.35 + k * 0.85).toFixed(3)})`;
+        lead = t;
+      });
+      const tailMoving = Math.abs(trail[TRAIL - 1].x - mouse.x) + Math.abs(trail[TRAIL - 1].y - mouse.y) > 0.5;
 
       // Keep animating while it is still settling; the next move restarts it
-      if (now - lastMove < 1200 || Math.abs(vel.x) + Math.abs(vel.y) > 0.05 || Math.abs(sizeTarget - size) > 0.2) frame = requestAnimationFrame(tick);
+      if (now - lastMove < 1200 || tailMoving || Math.abs(vel.x) + Math.abs(vel.y) > 0.05 || Math.abs(sizeTarget - size) > 0.2) frame = requestAnimationFrame(tick);
       else running = false;
     };
     const start = () => { if (!running) { running = true; frame = requestAnimationFrame(tick); } };
@@ -73,7 +87,7 @@ export default function CustomCursor() {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') { show(false); return; }
-      if (!shown) { pos.x = e.clientX; pos.y = e.clientY; vel.x = vel.y = 0; } // appear at the pointer, not fly in
+      if (!shown) { pos.x = e.clientX; pos.y = e.clientY; vel.x = vel.y = 0; for (const t of trail) { t.x = e.clientX; t.y = e.clientY; } } // appear at the pointer, not fly in
       mouse.x = e.clientX; mouse.y = e.clientY;
       lastMove = performance.now();
       if (!shown) show(true);
@@ -131,6 +145,7 @@ export default function CustomCursor() {
   }, []);
 
   return <>
+    <div ref={trailRef} className="cc-trail" aria-hidden="true">{Array.from({ length: TRAIL }, (_, i) => <i key={i} style={{ opacity: 0.85 * (1 - i / TRAIL) }}/>)}</div>
     <div ref={ringRef} className="cc-ring" aria-hidden="true"/>
     <div ref={dotRef} className="cc-dot" aria-hidden="true"/>
   </>;

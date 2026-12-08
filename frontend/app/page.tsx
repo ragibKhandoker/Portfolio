@@ -806,8 +806,8 @@ export default function Home() {
           <ul className="contact-lines">
             <li><a className="contact-line" href={`tel:${PHONE}`} aria-label={`Phone ${PHONE_LABEL}`}><Phone size={18}/>{PHONE_LABEL}</a></li>
             <li><a className="contact-line" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}><Mail size={18}/>{EMAIL}</a></li>
-            <li><a className="contact-line" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn profile"><Linkedin size={18}/>{LINKEDIN_HANDLE}</a></li>
-            <li><a className="contact-line" href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={18}/>/{GITHUB.split('/').pop()}</a></li>
+            <li><a className="contact-line" href={LINKEDIN} target="_blank" rel="noreferrer" aria-label={`LinkedIn profile ${LINKEDIN_HANDLE}`}><Linkedin size={18}/>{LINKEDIN_HANDLE}</a></li>
+            <li><a className="contact-line" href={GITHUB} target="_blank" rel="noreferrer" aria-label={`GitHub profile /${GITHUB.split('/').pop()}`}><Github size={18}/>/{GITHUB.split('/').pop()}</a></li>
             <li><span className="contact-line"><MapPin size={18}/>Bangladesh</span></li>
           </ul>
         </div>

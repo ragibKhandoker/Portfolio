@@ -448,12 +448,12 @@ html:not(.cv-all) .page:not(.hero){content-visibility:auto;contain-intrinsic-siz
 .cert-nav.prev:hover{transform:scale(1.08) translateX(-2px)}
 .cert-nav.next:hover{transform:scale(1.08) translateX(2px)}
 /* Dots under the slide: the current one stretches into a pill */
-.cert-dots{grid-column:1/-1;display:flex;justify-content:center;gap:8px;margin-top:6px}
-.cert-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;cursor:pointer;background:var(--border-strong);transition:width .35s,background-color .35s}
-.cert-dots button.on{width:26px;background:linear-gradient(90deg,#6d28d9,#a855f7)}
-/* The dots stay small, but each one is easy to tap: its hit area reaches into the gaps and above and below */
-.cert-dots button{position:relative}
-.cert-dots button:after{content:"";position:absolute;inset:-16px -4px}
+.cert-dots{grid-column:1/-1;display:flex;justify-content:center;margin-top:6px}
+/* Each dot is a 24px button (a comfortable tap target); the visible pill is drawn inside it */
+.cert-dots button{position:relative;width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .35s}
+.cert-dots button:before{content:"";position:absolute;left:8px;right:8px;top:8px;height:8px;border-radius:999px;background:var(--border-strong);transition:background-color .35s}
+.cert-dots button.on{width:42px}
+.cert-dots button.on:before{background:linear-gradient(90deg,#6d28d9,#a855f7)}
 @media(prefers-reduced-motion:reduce){.cert-track,.cert-shot img,.cert-nav,.cert-dots button{transition:none}}
 
 /* Research */

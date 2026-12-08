@@ -7,10 +7,7 @@ const NAME = 'RAGIB AHSAN';
 const MIN_MS = 2200;   // shortest time the intro is shown, so the animation can play out
 const MAX_MS = 7000;   // never block the site longer than this, even on a slow connection
 const EXIT_MS = 1000;  // matches the .preloader.exit transition in globals.css
-const HIT_MS = 450;    // the dots' collision flash (pl-hit in globals.css) plays before the intro exits
-const SPIN = 0.225;    // the lead dot's speed in degrees per ms (one turn every 1.6s)
-const START_GAP = 200; // degrees the chased dot starts ahead of the lead dot
-const DOT_GAP = 7;     // px between the two dots' centres when they touch (radii 4px + 3px)
+const HIT_MS = 450;    // the dots' meeting flash (pl-hit in globals.css) plays before the intro exits
 const stages: [number, string][] = [[0, 'Loading data'], [30, 'Training models'], [60, 'Compiling projects'], [90, 'Rendering UI'], [100, 'Ready']];
 
 // The intro plays only when the site is opened on the home page. Opened on another page (a project's details), the
@@ -39,17 +36,10 @@ function Intro() {
     const start = performance.now();
     let ready = false, shown = 0, frame = 0, finishTimer = 0, exitTimer = 0;
 
-    // Both dots ride the outer arc's line. The lead dot spins at a steady speed with the arc's bright end behind it;
-    // the other dot starts ahead and the gap between them shrinks with the progress, so they touch exactly at 100%.
+    // The ring is drawn from its bottom point, clockwise, as far as the progress. One dot waits at that point and the
+    // other leads the ring's end, so at 100% the ring closes and the two dots meet where they started.
+    // --p is the unrounded progress, so the ring and the dot move smoothly rather than in 1% steps.
     const el = emblem.current;
-    const radius = el ? el.offsetWidth / 2 - 1.5 : 83.5; // the arc's centre line (its stroke is 3px)
-    const touchAngle = (DOT_GAP / radius) * (180 / Math.PI);
-    function placeDots(elapsed: number) {
-      const lead = reduced ? 0 : elapsed * SPIN;
-      const gap = touchAngle + (START_GAP - touchAngle) * (1 - shown / 100);
-      el?.style.setProperty('--lead', `${lead}deg`);
-      el?.style.setProperty('--chased', `${lead + gap}deg`);
-    }
 
     const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
     Promise.all([pageLoaded, document.fonts?.ready]).then(() => { ready = true; });
@@ -70,8 +60,8 @@ function Intro() {
       shown += (target - shown) * (done ? 0.18 : 0.08);
       if (target - shown < 0.5 && done) shown = 100;
       setProgress(Math.min(100, Math.max(0, Math.floor(shown))));
-      placeDots(elapsed);
-      // The dots have touched: flash, then exit
+      el?.style.setProperty('--p', Math.min(100, Math.max(0, shown)).toFixed(2));
+      // The ring is closed and the dots have met: flash, then exit
       if (shown >= 100) {
         setPhase('hit');
         finishTimer = window.setTimeout(finish, reduced ? 0 : HIT_MS);
@@ -90,11 +80,15 @@ function Intro() {
     <div className="pl-grid" aria-hidden="true"/>
     <div className="pl-core" aria-hidden="true">
       <div className={`pl-emblem${phase !== 'loading' ? ' hit' : ''}`} ref={emblem}>
-        <span className="pl-ring pl-ring-1"/>
+        <svg className="pl-progress" viewBox="0 0 170 170">
+          <defs><linearGradient id="pl-arc-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pl-stop-a"/><stop offset="1" className="pl-stop-b"/></linearGradient></defs>
+          <circle className="pl-track" cx="85" cy="85" r="83.5"/>
+          <circle className="pl-arc" cx="85" cy="85" r="83.5" pathLength="100"/>
+        </svg>
         <span className="pl-ring pl-ring-2"/>
         <span className="pl-ring pl-ring-3"/>
-        <span className="pl-orbit"><i/></span>
         <span className="pl-orbit pl-orbit-2"><i/></span>
+        <span className="pl-orbit"><i/></span>
         <svg className="pl-mark" viewBox="0 0 120 70"><text x="60" y="52" textAnchor="middle">RA</text></svg>
       </div>
       <p className="pl-name">{NAME.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.5 + i * 0.06}s` }}>{c === ' ' ? ' ' : c}</span>)}</p>

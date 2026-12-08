@@ -73,11 +73,18 @@ html:not(.loaded) body>:not(.preloader) :before,html:not(.loaded) body>:not(.pre
 .pl-orbit{position:absolute;inset:0;border-radius:50%;animation:pl-spin 1.6s linear infinite}
 .pl-orbit i{position:absolute;top:1.5px;left:50%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:var(--tech-pulse);box-shadow:0 0 12px 3px var(--accent-2)}
 .pl-orbit-2 i{width:6px;height:6px;background:var(--badge-line);box-shadow:0 0 10px 2px var(--badge-line)}
-/* Intro: Preloader.tsx sets the angles each frame. The lead dot chases the other one, and they touch at 100% */
-.preloader .pl-ring-1,.preloader .pl-orbit{animation:none;transform:rotate(var(--lead,0deg));will-change:transform}
-.preloader .pl-orbit-2{transform:rotate(var(--chased,200deg))}
+/* Intro: Preloader.tsx sets --p (0 to 100) each frame. The ring is drawn clockwise from its bottom point; the SVG
+   circle starts at 3 o'clock, so it is turned a quarter. The teal dot waits at the bottom point and the other dot leads
+   the ring's end, so at 100% the ring closes and the dots meet where they started. */
+.pl-progress{position:absolute;inset:0;overflow:visible;transform:rotate(90deg);filter:drop-shadow(0 0 8px var(--accent-2));transition:filter .3s}
+.pl-progress circle{fill:none;stroke-width:3}
+.pl-track{stroke:var(--line)}
+.pl-arc{stroke:url(#pl-arc-fill);stroke-linecap:round;stroke-dasharray:var(--p,0) 100}
+.pl-stop-a{stop-color:var(--accent-2)}.pl-stop-b{stop-color:var(--tech-pulse)}
+.preloader .pl-orbit{animation:none;transform:rotate(calc(180deg + var(--p,0) * 3.6deg));will-change:transform}
+.preloader .pl-orbit-2{transform:rotate(180deg)}
 .pl-emblem.hit .pl-orbit i{animation:pl-hit .45s cubic-bezier(.22,.7,.25,1) forwards}
-.pl-emblem.hit .pl-ring-1{filter:drop-shadow(0 0 16px var(--tech-pulse));transition:filter .3s}
+.pl-emblem.hit .pl-progress{filter:drop-shadow(0 0 16px var(--tech-pulse))}
 @keyframes pl-hit{40%{transform:translate(-50%,-50%) scale(2.6);box-shadow:0 0 26px 10px var(--tech-pulse)}to{transform:translate(-50%,-50%) scale(1.5);box-shadow:0 0 18px 6px var(--accent-2)}}
 @keyframes pl-spin{to{transform:rotate(1turn)}}
 @keyframes pl-pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.05);opacity:1}}

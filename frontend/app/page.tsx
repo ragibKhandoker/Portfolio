@@ -119,9 +119,22 @@ function TechDot({ at: [x, y], delay }: { at: Point; delay: number }) {
   return <span className="tech-dot" style={{ left: `${x / 10}%`, top: `${y / 6}%`, animationDelay: `${delay}s` }}/>;
 }
 
+// Background animations only run while their section is on screen. One observer serves every backdrop, and each
+// backdrop registers itself once it has hydrated: its section hydrates in its own Suspense boundary, after the page's
+// own effects have run, so a class added from there would not match the server HTML
+let backdropObserver: IntersectionObserver | undefined;
+
 function TechBackdrop({ variant }: { variant: string }) {
   const { grid, dots, circuit, network } = backdrops[variant];
-  return <div className={`tech-bg tech-${variant}`} aria-hidden="true">
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    backdropObserver ??= new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
+    backdropObserver.observe(el);
+    return () => backdropObserver?.unobserve(el);
+  }, []);
+  return <div ref={ref} className={`tech-bg tech-${variant}`} aria-hidden="true">
     {grid && <div className="tech-grid"/>}
     {dots && <div className="tech-dots"/>}
     {/* Lines are static SVG stretched to the section; only the glowing HTML dots animate (GPU-friendly, keeps scrolling smooth) */}
@@ -185,6 +198,37 @@ function afterPreload(fn: () => (() => void) | void) {
   if (document.documentElement.classList.contains('loaded')) run();
   else window.addEventListener('preloader-done', run, { once: true });
   return () => { window.removeEventListener('preloader-done', run); if (cleanup) cleanup(); };
+}
+
+// Each section hydrates in its own Suspense boundary, some after the page's own effects have run. A section's
+// HydrationMark registers once its section has hydrated; afterHydration waits for every mark in the server HTML, so
+// code that adds classes or styles to section elements never touches one React has yet to hydrate (which would not
+// match the server HTML). A Set, not a counter, so Strict Mode's repeated effects do not count a section twice.
+const hydratedMarks = new Set<HTMLElement>();
+
+function HydrationMark() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    hydratedMarks.add(el);
+    window.dispatchEvent(new Event('section-hydrated'));
+    return () => { hydratedMarks.delete(el); };
+  }, []);
+  return <span ref={ref} hidden data-hydration-mark=""/>;
+}
+
+// Runs fn once every section has hydrated (right away if all have). Returns a cleanup for useEffect.
+function afterHydration(fn: () => (() => void) | void) {
+  let cleanup: (() => void) | void, done = false;
+  const check = () => {
+    if (done || hydratedMarks.size < document.querySelectorAll('[data-hydration-mark]').length) return;
+    done = true;
+    window.removeEventListener('section-hydrated', check);
+    cleanup = fn();
+  };
+  window.addEventListener('section-hydrated', check);
+  check();
+  return () => { window.removeEventListener('section-hydrated', check); if (cleanup) cleanup(); };
 }
 
 // Counts up from 0 to `to` once the preloader is gone
@@ -601,17 +645,10 @@ export default function Home() {
     return () => { hero.removeEventListener('mousemove', onMove); hero.removeEventListener('mouseleave', onLeave); cancelAnimationFrame(frame); };
   }, []);
 
-  // Background animations only run while their section is on screen
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
-    document.querySelectorAll('.tech-bg').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   // Headings, text and cards float into place: from below when scrolling down, from above when scrolling up. A whole
   // section reveals in sequence when it reaches the middle of the screen, a single element once it is clearly on screen,
   // and a section reached from a nav link as the scroll arrives. Everything resets once fully off screen.
-  useEffect(() => afterPreload(() => {
+  useEffect(() => afterPreload(() => afterHydration(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const revealSelector = '.hero-badge, .hero-description, .hero-buttons, .hero-meta, .hero-art, .kicker, .page:not(.hero) h2, .lead, .page:not(.hero) .muted-text, .info-card, .code-card, .skill-group, .project-card, .cert-carousel, .research-card, .section-heading .text-link, .contact-line, .contact-grid .socials, .contact-form';
     const reveal = (els: HTMLElement[], fromBelow: boolean) => els.filter(el => !el.classList.contains('in')).forEach((el, i) => {
@@ -654,7 +691,7 @@ export default function Home() {
       els.forEach(el => { el.classList.add('reveal'); byElement.observe(el); hide.observe(el); });
     });
     return () => { bySection.disconnect(); byElement.disconnect(); hide.disconnect(); window.removeEventListener('section-nav', onNav); clearTimeout(pendingTimer); };
-  }), []);
+  })), []);
 
   // Sends the form to the backend (POST /api/contact), which saves it and emails a notification.
   // `website` is a hidden honeypot field: people leave it empty, spam bots fill it in.
@@ -718,7 +755,7 @@ export default function Home() {
             <div className="floating-card"><span>✳</span><p>Turning Data<br/>into Insights<br/>and Ideas into<br/>Real Solutions.</p><div className="mini-chart" aria-hidden="true">{[38, 62, 48, 80, 66, 94].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${i * -0.35}s` }}/>)}</div></div>
             <div className="tech-floater">{heroTech.map(([name, Icon, color]) => <span key={name}><Icon size={13} style={{ color }}/>{name}</span>)}</div>
           </div>
-        </div></Suspense>
+        </div><HydrationMark/></Suspense>
       </div>
       <TechBackdrop variant="home"/>
       <div className="hero-spotlight" aria-hidden="true"/>
@@ -743,7 +780,7 @@ export default function Home() {
         </div>
         <AboutCode/>
       </div>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
 
     <section className="page" id="skills">
@@ -762,7 +799,7 @@ export default function Home() {
           </div>;
         })}</div>
       </div>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
 
     <section className="page" id="projects">
@@ -773,7 +810,7 @@ export default function Home() {
         <ProjectShowcase projects={projects}/>
         <OtherProjects projects={otherProjects} startAt={projects.length}/>
       </div>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
 
     <section className="page" id="certifications">
@@ -783,7 +820,7 @@ export default function Home() {
         <div className="page-heading"><p className="kicker">04 / CERTIFICATIONS</p><h2>Certifications &amp; Achievements</h2><p className="muted-text">Courses and credentials that back up what I build.</p></div>
         <CertCarousel items={certifications}/>
       </div>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
 
     <section className="page" id="research">
@@ -798,7 +835,7 @@ export default function Home() {
           {r.paper_url && <div className="project-links"><a href={r.paper_url} target="_blank" rel="noreferrer">Read Paper ↗</a></div>}
         </article>)}</div>
       </div>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
 
     <section className="page contact-page" id="contact">
@@ -819,7 +856,7 @@ export default function Home() {
         <form className="contact-form" onSubmit={submitContact}><div className="form-row"><input suppressHydrationWarning placeholder="Your name" aria-label="Your name" minLength={2} maxLength={100} required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/><input suppressHydrationWarning type="email" placeholder="Email address" aria-label="Email address" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></div><input suppressHydrationWarning placeholder="Subject (optional)" aria-label="Subject" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })}/><input className="hp-field" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })}/><textarea suppressHydrationWarning placeholder="Your message..." aria-label="Your message" minLength={10} maxLength={5000} required rows={7} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}/><button suppressHydrationWarning className="button" disabled={sending}>{sending ? 'Sending…' : 'Send Message'} <Send size={14}/></button>{status && <small role="status" className="status">{status}</small>}</form>
       </div>
       <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">RA</span>Ragib Ahsan</a><span>Designed with intention. Built with curiosity.</span><a className="text-link" href="#home">Back to top ↑</a></footer>
-      </Suspense>
+      <HydrationMark/></Suspense>
     </section>
   </main>;
 }

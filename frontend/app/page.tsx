@@ -558,6 +558,12 @@ export default function Home() {
       const target = link && document.getElementById(link.getAttribute('href')!.slice(1));
       if (!target) return;
       e.preventDefault();
+      // Lay every section out first, so the scroll is measured to the right spot (see .page in globals.css), and let
+      // Lenis pick up the page's full height
+      if (!document.documentElement.classList.contains('cv-all')) {
+        document.documentElement.classList.add('cv-all');
+        lenis.resize();
+      }
       history.pushState(null, '', link.getAttribute('href'));
       const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar')) || 0;
       const fromBelow = target.getBoundingClientRect().top > topbar;

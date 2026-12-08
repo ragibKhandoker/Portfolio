@@ -6,8 +6,13 @@ import RouteLoader from './RouteLoader';
 
 // Fonts are downloaded at build time and served from this site, so no render-blocking request to Google Fonts.
 // globals.css uses them through these CSS variables.
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm', display: 'swap' });
-const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'swap' });
+// The two text fonts are preloaded and use display 'optional': the browser waits briefly for them before the first paint
+// and never swaps them in later, so text does not jump (layout shift) when a font arrives late on a slow connection.
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm', display: 'optional' });
+const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk', display: 'optional' });
+// The mono font only dresses small labels and the code card, so it is not part of the first paint: its class is kept in
+// data-mono and added to <html> once the page has loaded (see Preloader.tsx). Until then globals.css gives --font-mono
+// the system monospace fonts. This keeps its download out of the first screen's critical path.
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
@@ -15,8 +20,9 @@ export const metadata: Metadata = {
   description: 'Data Science, Machine Learning and Full-Stack Development portfolio.'
 };
 
-// Runs before paint so the saved (or system) theme is applied without a flash
-const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}`;
+// Runs before paint so the saved (or system) theme is applied without a flash. Opened on a #section link, every section
+// is laid out at once (cv-all, see .page in globals.css) so the browser lands on the right spot.
+const themeScript = `try{if(location.hash)document.documentElement.classList.add('cv-all');var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}`;
 
 // A reload always starts on the home page, at the top: from a project page it goes to "/", and on the home page it drops
 // the #section hash (left by the nav links) and the saved scroll position, so the browser does not jump down. Only a
@@ -32,5 +38,5 @@ const stripExtensionAttrs = `try{var A='fdprocessedid';new MutationObserver(func
 
 // Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable} ${mono.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
+  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable}`} data-mono={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
 }

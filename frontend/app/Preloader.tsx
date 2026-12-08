@@ -9,6 +9,12 @@ const MIN_MS = 2200;   // shortest time the intro is shown, so the animation can
 const MAX_MS = 7000;   // never block the site longer than this, even on a slow connection
 const EXIT_MS = 1000;  // matches the .preloader.exit transition in globals.css
 const HIT_MS = 450;    // the dots' meeting flash (pl-hit in globals.css) plays before the intro exits
+// Turns on the mono font that layout.tsx holds back from the first paint (its class is in <html data-mono>)
+function loadMonoFont() {
+  const html = document.documentElement;
+  if (html.dataset.mono) html.classList.add(...html.dataset.mono.split(' '));
+}
+
 const stages: [number, string][] = [[0, 'Loading data'], [30, 'Training models'], [60, 'Compiling projects'], [90, 'Rendering UI'], [100, 'Ready']];
 
 // The intro plays only when the site is opened on the home page. Opened on another page (a project's details), the
@@ -18,6 +24,7 @@ export default function Preloader() {
   const [onHome] = useState(pathname === '/');
   useEffect(() => {
     if (onHome) return;
+    loadMonoFont();
     document.documentElement.classList.add('loaded');
     window.dispatchEvent(new Event('preloader-done'));
   }, [onHome]);
@@ -36,6 +43,8 @@ function Intro() {
     let ready = false, finishTimer = 0, exitTimer = 0;
 
     const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
+    // The mono font starts downloading once the page has loaded, well before the intro ends
+    pageLoaded.then(loadMonoFont);
     Promise.all([pageLoaded, document.fonts?.ready]).then(() => { ready = true; });
 
     function finish() {

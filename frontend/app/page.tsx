@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import type { IconType } from 'react-icons';
 import { FaJava } from 'react-icons/fa';
@@ -468,10 +468,11 @@ function Navigation() {
       const link = navRef.current?.querySelector<HTMLElement>(`a[href="#${lit}"]`);
       if (link) setPill({ x: link.offsetLeft, w: link.offsetWidth });
     };
-    measure();
+    // Measured in the next frame, not during hydration, so reading the layout does not lengthen the hydration task
+    const frame = requestAnimationFrame(measure);
     document.fonts?.ready.then(measure);
     addEventListener('resize', measure);
-    return () => removeEventListener('resize', measure);
+    return () => { cancelAnimationFrame(frame); removeEventListener('resize', measure); };
   }, [lit]);
 
   // Solid background once the page scrolls, and the reading-progress line along the navbar's bottom edge
@@ -486,7 +487,7 @@ function Navigation() {
       header.style.setProperty('--progress', String(max > 0 ? Math.min(1, scrollY / max) : 0));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    onScroll();
     addEventListener('scroll', onScroll, { passive: true });
     return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, []);
@@ -507,7 +508,7 @@ function Navigation() {
       if (current) setActive(current.id);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    onScroll();
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
@@ -678,12 +679,14 @@ export default function Home() {
   const skillGroups = [...skillCategories.map(([c]) => c), ...Object.keys(grouped).filter(c => !skillCategories.some(([k]) => k === c))]
     .filter(c => grouped[c]).map(c => [c, grouped[c]] as const);
 
+  // Each section sits in its own Suspense boundary, so React hydrates the page section by section in short tasks
+  // instead of one long one that blocks the main thread
   return <main>
     <Navigation/>
 
+    {/* The hero text comes first in the HTML, so the first paint already shows it whole; the backdrop layers sit behind
+        it by z-index, not by order */}
     <section className="page hero" id="home">
-      <TechBackdrop variant="home"/>
-      <div className="hero-spotlight" aria-hidden="true"/>
       <div className="section-wrap hero-inner">
         <div className="hero-copy">
           <div className="hero-badge"><i className="live-dot"/>Available for internships &amp; collaborations<span className="hero-badge-sep"/><MapPin size={12}/>Bangladesh</div>
@@ -699,7 +702,7 @@ export default function Home() {
             <div className="socials"><a href={GITHUB} aria-label="GitHub" title="GitHub" target="_blank" rel="noreferrer"><Github/></a><a href={LINKEDIN} aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noreferrer"><Linkedin/></a><a href={`mailto:${EMAIL}`} aria-label="Email" title="Email"><Mail/></a></div>
           </div>
         </div>
-        <div className="hero-art">
+        <Suspense><div className="hero-art">
           <div className="hero-stage">
             <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
             <div className="portrait-wrap">
@@ -710,12 +713,15 @@ export default function Home() {
             <div className="floating-card"><span>✳</span><p>Turning Data<br/>into Insights<br/>and Ideas into<br/>Real Solutions.</p><div className="mini-chart" aria-hidden="true">{[38, 62, 48, 80, 66, 94].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${i * -0.35}s` }}/>)}</div></div>
             <div className="tech-floater">{heroTech.map(([name, Icon, color]) => <span key={name}><Icon size={13} style={{ color }}/>{name}</span>)}</div>
           </div>
-        </div>
+        </div></Suspense>
       </div>
+      <TechBackdrop variant="home"/>
+      <div className="hero-spotlight" aria-hidden="true"/>
       <a className="scroll-cue" href="#about" aria-label="Scroll to About"><span className="mouse"><i/></span>Scroll</a>
     </section>
 
     <section className="page" id="about">
+      <Suspense>
       <TechBackdrop variant="about"/>
       <div className="section-wrap about-grid">
         <div>
@@ -732,9 +738,11 @@ export default function Home() {
         </div>
         <AboutCode/>
       </div>
+      </Suspense>
     </section>
 
     <section className="page" id="skills">
+      <Suspense>
       <TechBackdrop variant="skills"/>
       <div className="section-wrap">
         <div className="page-heading"><p className="kicker">02 / MY SKILLS</p><h2>Technologies I work with</h2><p className="muted-text">A toolkit spanning data science, machine learning and full-stack development.</p></div>
@@ -749,26 +757,32 @@ export default function Home() {
           </div>;
         })}</div>
       </div>
+      </Suspense>
     </section>
 
     <section className="page" id="projects">
+      <Suspense>
       <TechBackdrop variant="projects"/>
       <div className="section-wrap">
         <div className="section-heading"><div><p className="kicker">03 / SELECTED WORK</p><h2>Featured Projects</h2></div><a className="text-link" href={GITHUB} target="_blank" rel="noreferrer">View GitHub <ArrowRight size={15}/></a></div>
         <ProjectShowcase projects={projects}/>
         <OtherProjects projects={otherProjects} startAt={projects.length}/>
       </div>
+      </Suspense>
     </section>
 
     <section className="page" id="certifications">
+      <Suspense>
       <TechBackdrop variant="certifications"/>
       <div className="section-wrap">
         <div className="page-heading"><p className="kicker">04 / CERTIFICATIONS</p><h2>Certifications &amp; Achievements</h2><p className="muted-text">Courses and credentials that back up what I build.</p></div>
         <CertCarousel items={certifications}/>
       </div>
+      </Suspense>
     </section>
 
     <section className="page" id="research">
+      <Suspense>
       <TechBackdrop variant="research"/>
       <div className="section-wrap">
         <div className="page-heading"><p className="kicker">05 / RESEARCH</p><h2>Research &amp; Publications</h2><p className="muted-text">Questions I&apos;ve explored in machine learning and data science.</p></div>
@@ -779,9 +793,11 @@ export default function Home() {
           {r.paper_url && <div className="project-links"><a href={r.paper_url} target="_blank" rel="noreferrer">Read Paper ↗</a></div>}
         </article>)}</div>
       </div>
+      </Suspense>
     </section>
 
     <section className="page contact-page" id="contact">
+      <Suspense>
       <TechBackdrop variant="contact"/>
       <div className="section-wrap contact-grid">
         <div>
@@ -798,6 +814,7 @@ export default function Home() {
         <form className="contact-form" onSubmit={submitContact}><div className="form-row"><input suppressHydrationWarning placeholder="Your name" aria-label="Your name" minLength={2} maxLength={100} required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/><input suppressHydrationWarning type="email" placeholder="Email address" aria-label="Email address" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></div><input suppressHydrationWarning placeholder="Subject (optional)" aria-label="Subject" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })}/><input className="hp-field" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })}/><textarea suppressHydrationWarning placeholder="Your message..." aria-label="Your message" minLength={10} maxLength={5000} required rows={7} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}/><button suppressHydrationWarning className="button" disabled={sending}>{sending ? 'Sending…' : 'Send Message'} <Send size={14}/></button>{status && <small role="status" className="status">{status}</small>}</form>
       </div>
       <footer className="footer section-wrap"><a className="brand" href="#home"><span className="brand-mark">RA</span>Ragib Ahsan</a><span>Designed with intention. Built with curiosity.</span><a className="text-link" href="#home">Back to top ↑</a></footer>
+      </Suspense>
     </section>
   </main>;
 }

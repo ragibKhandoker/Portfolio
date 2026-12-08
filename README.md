@@ -10,17 +10,17 @@ Personal portfolio of Khandoker Md. Ragib Ahsan: data science, machine learning 
 
 ## Lighthouse
 
-Scores from Google Lighthouse 12, run against a production build (`next build` + `next start`).
+Scores from Google Lighthouse 12, run against the live site (https://ragib-portfolio-six.vercel.app). The mobile score varies a little between runs (about 90 to 95); the screenshot shows a typical run.
 
 **Mobile**
 
-![Lighthouse mobile scores: Performance 52, Accessibility 100, Best Practices 100, SEO 100](docs/lighthouse/lighthouse-mobile.png)
+![Lighthouse mobile scores: Performance 92, Accessibility 100, Best Practices 100, SEO 100](docs/lighthouse/lighthouse-mobile.png)
 
 **Desktop**
 
-![Lighthouse desktop scores: Performance 63, Accessibility 100, Best Practices 100, SEO 100](docs/lighthouse/lighthouse-desktop.png)
+![Lighthouse desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100](docs/lighthouse/lighthouse-desktop.png)
 
-The Performance score is lower by design. The intro preloader and the animated background effects are kept as part of the site's look.
+The intro preloader and the animated background effects are kept as part of the site's look. To keep them fast, sections below the first screen are only laid out and painted as they come near the screen, React hydrates the page section by section, and the mono font loads after the page appears.
 
 ## Run locally
 

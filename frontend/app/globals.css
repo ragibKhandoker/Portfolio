@@ -157,6 +157,8 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--top
 .nav a:hover{color:var(--text)}
 .nav a.lit{color:#fff}
 .nav a.active:not(.lit){color:var(--accent)}
+/* Dims the page behind the phone menu; only shown there */
+.nav-scrim{display:none}
 .nav-pill{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:linear-gradient(105deg,#6235f5,#a855f7);box-shadow:0 4px 18px #7c3aed66,inset 0 1px 0 #ffffff40;opacity:0;transition:transform .55s cubic-bezier(.34,1.25,.5,1),width .55s cubic-bezier(.34,1.25,.5,1),opacity .3s;pointer-events:none}
 .text-link{color:var(--accent)}
 .topbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
@@ -665,6 +667,9 @@ a.contact-line:hover>svg{transform:scale(1.12)}
 }
 
 @keyframes menu-in{from{opacity:0;transform:translateY(-8px)}}
+@keyframes menu-item{from{opacity:0;transform:translateX(-10px)}}
+@keyframes scrim-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.nav>a,.nav-scrim{animation:none}}
 @media(max-width:1050px){
   .pj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pj-feature,.pj-feature.flip{grid-template-columns:1fr}
@@ -675,11 +680,14 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .skill-group{grid-column:auto}
   .page-dots{display:none}
   .topbar-actions{margin-left:auto}
-  .nav{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;gap:4px;background:var(--menu-bg);border:1px solid var(--topbar-line);border-radius:18px;box-shadow:var(--topbar-shadow);padding:10px;flex-direction:column;align-items:stretch;animation:menu-in .3s cubic-bezier(.22,.7,.25,1)}
+  /* Phone and tablet menu: a card under the navbar holding the same links as the desktop navbar, with the current section
+     on the same gradient pill, which hugs the label as it does on the desktop */
+  .nav{display:none;position:absolute;top:calc(100% + 10px);left:0;right:0;gap:4px;background:var(--menu-bg);border:1px solid var(--topbar-line);border-radius:22px;box-shadow:0 24px 60px #00000073,var(--topbar-shadow);padding:10px;flex-direction:column;align-items:stretch;animation:menu-in .3s cubic-bezier(.22,.7,.25,1);max-height:calc(100dvh - var(--topbar) - 24px);overflow-y:auto}
   .nav-open{display:flex}
-  .nav a{padding:12px 16px;font-size:14px}
-  .nav a:hover{background:var(--nav-hover)}
-  .nav a.active{color:#fff;background:linear-gradient(105deg,#6235f5,#a855f7)}
+  .nav>a{align-self:flex-start;padding:10px 20px;border-radius:999px;font-size:15px;font-weight:600;color:var(--nav-link);transition:background-color .25s,color .25s;animation:menu-item .4s cubic-bezier(.22,.7,.25,1) backwards;animation-delay:calc(var(--i)*35ms + 60ms)}
+  .nav>a:hover,.nav>a.lit{background:var(--nav-hover);color:var(--text)}
+  .nav>a.active,.nav>a.active:not(.lit){color:#fff;background:linear-gradient(105deg,#6235f5,#a855f7);box-shadow:0 4px 18px #7c3aed66,inset 0 1px 0 #ffffff40}
+  .nav-scrim{display:block;position:fixed;inset:0;z-index:9;background:#02040c80;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:scrim-in .3s ease}
   .nav-pill{display:none}
   .mobile-toggle{display:grid}
   .about-grid,.contact-grid{gap:40px}

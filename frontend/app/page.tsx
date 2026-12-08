@@ -494,6 +494,14 @@ function Navigation() {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   }, []);
 
+  // Escape closes the phone menu
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
@@ -563,7 +571,7 @@ function Navigation() {
       <a className="brand" href="#home" title="Back to top"><span className="brand-mark">RA</span><span className="brand-text"><strong>Ragib Ahsan</strong><small><i className="live-dot"/>Open to opportunities</small></span></a>
       <nav ref={navRef} className={menuOpen ? 'nav nav-open' : 'nav'} onMouseLeave={() => setHovered(null)}>
         <span className="nav-pill" aria-hidden="true" style={pill ? { width: pill.w, transform: `translateX(${pill.x}px)`, opacity: 1 } : undefined}/>
-        {sections.map(([label, id]) => <a key={id} href={`#${id}`} className={[active === id && 'active', lit === id && 'lit'].filter(Boolean).join(' ')} aria-current={active === id ? 'true' : undefined} onMouseEnter={() => setHovered(id)} onFocus={() => setHovered(id)} onBlur={() => setHovered(null)} onClick={() => setMenuOpen(false)}>{label}</a>)}
+        {sections.map(([label, id], i) => <a key={id} href={`#${id}`} style={{ '--i': i } as React.CSSProperties} className={[active === id && 'active', lit === id && 'lit'].filter(Boolean).join(' ')} aria-current={active === id ? 'true' : undefined} onMouseEnter={() => setHovered(id)} onFocus={() => setHovered(id)} onBlur={() => setHovered(null)} onClick={() => setMenuOpen(false)}>{label}</a>)}
       </nav>
       <div className="topbar-actions">
         <button suppressHydrationWarning className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>{theme === 'dark' ? <Sun key="sun" size={17}/> : <Moon key="moon" size={17}/>}</button>
@@ -571,6 +579,8 @@ function Navigation() {
         <button suppressHydrationWarning className="mobile-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu" aria-expanded={menuOpen}>{menuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
       </div>
     </header>
+    {/* Dims the page behind the open menu; tapping it closes the menu */}
+    {menuOpen && <div className="nav-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true"/>}
 
     <nav className="page-dots" aria-label="Section navigation">{sections.map(([label, id]) => <a key={id} href={`#${id}`} className={active === id ? 'active' : ''} aria-label={label}><span>{label}</span></a>)}</nav>
   </>;

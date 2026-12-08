@@ -283,11 +283,6 @@ html:not(.cv-all) .page:not(.hero){content-visibility:auto;contain-intrinsic-siz
 .portrait-tag span{display:flex;flex-direction:column;gap:2px;line-height:1.1}
 .portrait-tag b{font:700 13px var(--font-grotesk);color:var(--text)}
 .portrait-tag small{font:500 10.5px var(--font-mono),monospace;color:var(--muted-2)}
-.floating-card{background:var(--topbar-bg)!important;backdrop-filter:blur(14px);box-shadow:0 16px 40px #00000059,0 0 0 1px #ffffff08 inset,0 0 30px #7c3aed26!important;transform-style:preserve-3d}
-.mini-chart{display:flex;align-items:flex-end;gap:5px;height:34px;margin-top:4px;padding-top:8px;border-top:1px solid var(--border)}
-.mini-chart i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#c4b5fd,#7c3aed);transform-origin:bottom;animation:bar 2.8s ease-in-out infinite}
-.mini-chart i:last-child{background:linear-gradient(180deg,#5eead4,#0d9488)}
-@keyframes bar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
 .tech-floater span{display:inline-flex;align-items:center;gap:6px;background:var(--topbar-bg)!important;backdrop-filter:blur(10px);color:var(--text-soft)!important}
 
 /* Scroll cue */
@@ -301,10 +296,6 @@ html:not(.cv-all) .page:not(.hero){content-visibility:auto;contain-intrinsic-siz
 .orbit-two{width:470px;height:470px;opacity:.25;border-color:#4562ff}
 .portrait{width:280px;height:375px;border-radius:20px;background:linear-gradient(160deg,var(--portrait-a),var(--portrait-b) 55%,var(--portrait-c));border:1px solid var(--accent-line);box-shadow:0 0 70px #7c3aed35;overflow:hidden;z-index:1}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
-.floating-card{position:absolute;right:0;top:60px;width:170px;padding:17px;background:var(--surface);border:1px solid var(--accent-line);border-radius:15px;z-index:2;box-shadow:0 10px 30px var(--shadow)}
-.floating-card>span{color:var(--accent);font-size:22px}
-.floating-card p{font:500 13px/1.55 var(--font-grotesk)}
-.floating-card b{color:var(--accent);font-size:20px}
 .tech-floater{position:absolute;right:0;bottom:40px;display:flex;gap:7px;flex-wrap:wrap;max-width:215px;z-index:2}
 .tech-floater span,.tags span{border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:6px 10px;color:var(--accent);font-size:11px}
 .tech-floater span{padding:7px 13px;font-weight:600;background:var(--surface);border-color:var(--accent-line);box-shadow:0 8px 22px var(--shadow),0 0 18px #8b5cf62e;animation:float 4s ease-in-out infinite}
@@ -316,11 +307,9 @@ html:not(.cv-all) .page:not(.hero){content-visibility:auto;contain-intrinsic-siz
 /* Hero art floats gently, each piece at its own pace */
 .orbit-one{animation:float-orbit 7s ease-in-out infinite}
 .orbit-two{animation:float-orbit 9s ease-in-out infinite reverse}
-.floating-card{animation:float-card 5s ease-in-out infinite;animation-delay:-1.5s}
 @keyframes float-photo{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-24px) rotate(.8deg)}}
 @keyframes float-orbit{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(16px,-20px) scale(1.05)}66%{transform:translate(-16px,14px) scale(.97)}}
-@keyframes float-card{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-10px,-28px) rotate(-3deg)}}
-@media(prefers-reduced-motion:reduce){.edu-list li.current:before,.code-card.in code>div,.tech-floater span,.portrait,.portrait-wrap,.portrait-wrap:before,.portrait-scan,.orbit,.floating-card,.mini-chart i,.button-glow:before,.mouse i,.hero h1 .accent,.code-float,.tech-bg *{animation:none}}
+@media(prefers-reduced-motion:reduce){.edu-list li.current:before,.code-card.in code>div,.tech-floater span,.portrait,.portrait-wrap,.portrait-wrap:before,.portrait-scan,.orbit,.button-glow:before,.mouse i,.hero h1 .accent,.code-float,.tech-bg *{animation:none}}
 
 /* About */
 .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;align-items:center}
@@ -727,8 +716,7 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .glyph{font-size:14px!important}
   .hero h1{font-size:54px}
   /* Phones: the same composition as the desktop, scaled to the screen. The portrait is centred with its HUD corners, the
-     quote card overlaps its top right corner, the name tag straddles its bottom edge and the tech chips sit in a centred
-     row underneath. --pw sets the portrait's width; everything else follows from it. */
+     name tag straddles its bottom edge and the tech chips sit in a centred row underneath. --pw sets the portrait's width; everything else follows from it. */
   .hero-art{height:auto;padding:30px 0 8px}
   .hero-stage{--pw:min(250px,60vw);--ph:calc(var(--pw)*4/3);display:flex;flex-direction:column;gap:50px;place-items:center}
   .portrait{width:var(--pw);height:var(--ph)}
@@ -736,10 +724,6 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .hud-tl,.hud-tr{top:-12px}.hud-bl,.hud-br{bottom:-12px}.hud-tl,.hud-bl{left:-12px}.hud-tr,.hud-br{right:-12px}
   .orbit{left:50%;top:calc(var(--ph)/2);width:calc(var(--pw)*1.34);height:calc(var(--pw)*1.34);margin:calc(var(--pw)*-.67) 0 0 calc(var(--pw)*-.67)}
   .orbit-two{width:calc(var(--pw)*1.6);height:calc(var(--pw)*1.6);margin:calc(var(--pw)*-.8) 0 0 calc(var(--pw)*-.8)}
-  .floating-card{position:absolute;right:0;top:calc(var(--ph)*.05);width:112px;padding:10px 11px;border-radius:12px}
-  .floating-card>span{font-size:15px}
-  .floating-card p{font-size:10.5px;line-height:1.45}
-  .floating-card .mini-chart{height:24px;gap:4px;padding-top:6px}
   .tech-floater{position:static;max-width:none;gap:14px 8px;justify-content:center}
   .lead{font-size:16px}
   #about .about-text p{text-align:left;hyphens:manual}

@@ -762,7 +762,6 @@ export default function Home() {
               <i className="hud hud-tl" aria-hidden="true"/><i className="hud hud-tr" aria-hidden="true"/><i className="hud hud-bl" aria-hidden="true"/><i className="hud hud-br" aria-hidden="true"/>
               <div className="portrait-tag"><i className="live-dot"/><span><b>Ragib Ahsan</b><small>Data Scientist · ML Engineer</small></span></div>
             </div>
-            <div className="floating-card"><span>✳</span><p>Turning Data<br/>into Insights<br/>and Ideas into<br/>Real Solutions.</p><div className="mini-chart" aria-hidden="true">{[38, 62, 48, 80, 66, 94].map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${i * -0.35}s` }}/>)}</div></div>
             <div className="tech-floater">{heroTech.map(([name, Icon, color]) => <span key={name}><Icon size={13} style={{ color }}/>{name}</span>)}</div>
           </div>
         </div><HydrationMark/></Suspense>

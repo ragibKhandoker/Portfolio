@@ -865,10 +865,8 @@ a.contact-line:hover>svg{transform:scale(1.12)}
 }
 
 /* ===== Custom cursor (CustomCursor.tsx) =====
-   cc-on is added only on mouse devices once the script runs, so without it the normal cursor stays. Text fields keep
-   the normal text cursor. Above everything, including the preloader, and never blocks clicks. */
-html.cc-on,html.cc-on *{cursor:none!important}
-html.cc-on :is(input:not([type=submit],[type=button],[type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]){cursor:text!important}
+   cc-on is added only on mouse devices once the script runs. The normal mouse cursor stays visible and is drawn on
+   top; these effects follow under it. Above the page and the preloader, and never block clicks. */
 .cc-dot,.cc-ring,.cc-trail i{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform;display:none}
 html.cc-on .cc-dot,html.cc-on .cc-ring,html.cc-on .cc-trail i{display:block}
 /* Dot: a white-hot core with a purple-teal glow, so it never looks like the page's decorative dots */

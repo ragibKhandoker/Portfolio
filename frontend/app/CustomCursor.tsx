@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 // A custom mouse cursor: a small dot that sits exactly on the pointer and a ring that follows it with a soft spring,
 // stretching in the direction of travel. Over links and buttons the ring grows, fills and is pulled toward the
-// element's centre; a click sends out a ripple and a few sparks. In text fields the normal text cursor comes back.
+// element's centre; a click sends out a ripple and a few sparks. The normal mouse cursor stays on top; in text fields the effect steps aside.
 // Mouse only (not touch), and off for reduced motion: then the normal cursor is kept.
 const INTERACTIVE = 'a,button,[role="button"],label,summary,select,input[type="submit"],input[type="button"],input[type="checkbox"],input[type="radio"],.pj-card,.cert-slide,[data-cursor]';
 const TRAIL = 12; // glowing dots that trail behind the pointer

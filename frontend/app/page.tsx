@@ -549,10 +549,14 @@ export default function Home() {
   // Smooth inertial scrolling, and 1.8s eased scrolls when clicking in-page links (#about, #skills, ...)
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ lerp: 0.08, smoothWheel: true, autoRaf: true });
+    // Touch screens scroll natively: Lenis only smooths the mouse wheel, yet its per-frame loop cost phones about a
+    // third of their scrolling frame rate, so it runs only where there is a mouse
+    const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+    const lenis = touch ? null : new Lenis({ lerp: 0.08, smoothWheel: true, autoRaf: true });
+    const root = document.documentElement;
     // No scrolling behind the preloader
-    lenis.stop();
-    const stopWaiting = afterPreload(() => lenis.start());
+    if (lenis) lenis.stop(); else root.style.overflow = 'hidden';
+    const stopWaiting = afterPreload(() => { if (lenis) lenis.start(); else root.style.overflow = ''; });
     const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     function onClick(e: MouseEvent) {
       const link = (e.target as Element).closest?.('a[href^="#"]');
@@ -563,16 +567,17 @@ export default function Home() {
       // Lenis pick up the page's full height
       if (!document.documentElement.classList.contains('cv-all')) {
         document.documentElement.classList.add('cv-all');
-        lenis.resize();
+        lenis?.resize();
       }
       history.pushState(null, '', link.getAttribute('href'));
       const topbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar')) || 0;
       const fromBelow = target.getBoundingClientRect().top > topbar;
       window.dispatchEvent(new CustomEvent('section-nav', { detail: { target, fromBelow } }));
-      lenis.scrollTo(target, { offset: -topbar, duration: 1.8, easing: easeInOutCubic });
+      if (lenis) lenis.scrollTo(target, { offset: -topbar, duration: 1.8, easing: easeInOutCubic });
+      else scrollTo({ top: target.getBoundingClientRect().top + scrollY - topbar, behavior: 'smooth' });
     }
     document.addEventListener('click', onClick);
-    return () => { stopWaiting(); document.removeEventListener('click', onClick); lenis.destroy(); };
+    return () => { stopWaiting(); document.removeEventListener('click', onClick); lenis?.destroy(); root.style.overflow = ''; };
   }, []);
 
   // Hero: a soft spotlight follows the cursor and the portrait tilts toward it (mouse only, not touch or reduced motion)
@@ -689,7 +694,7 @@ export default function Home() {
     <section className="page hero" id="home">
       <div className="section-wrap hero-inner">
         <div className="hero-copy">
-          <div className="hero-badge"><i className="live-dot"/>Available for internships &amp; collaborations<span className="hero-badge-sep"/><MapPin size={12}/>Bangladesh</div>
+          <div className="hero-badge"><span className="hero-badge-item"><i className="live-dot"/>Available for internships &amp; collaborations</span><span className="hero-badge-sep" aria-hidden="true"/><span className="hero-badge-item hero-badge-place"><MapPin size={12} aria-hidden="true"/>Bangladesh</span></div>
           <HeroIntro/>
           <p className="hero-description">I build <strong>data-driven solutions</strong> and <strong>web applications</strong> that create real impact. I enjoy <strong>Machine Learning</strong>, <strong>Data Science</strong>, and building scalable web systems.</p>
           <div className="hero-buttons"><a className="button button-glow" href="#projects">View My Projects <ArrowRight size={16}/></a><a className="button button-outline button-glass" href="#contact">Contact Me <Mail size={15}/></a></div>

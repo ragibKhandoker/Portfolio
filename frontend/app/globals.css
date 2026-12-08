@@ -236,9 +236,14 @@ html:not(.cv-all) .page:not(.hero){content-visibility:auto;contain-intrinsic-siz
 
 /* Hero: glow, spotlight, badge, stats */
 .hero-spotlight{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx,-999px) var(--my,-999px),#a855f71f,transparent 60%);transition:opacity .4s}
-.hero-badge{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--text-soft);background:var(--nav-track);border:1px solid var(--nav-track-border);box-shadow:inset 0 1px 0 #ffffff0d;backdrop-filter:blur(8px);margin-bottom:22px}
+.hero-badge{display:inline-flex;align-items:center;gap:12px;padding:7px 14px;line-height:1.2;border-radius:999px;font-size:12px;font-weight:600;color:var(--text-soft);background:var(--nav-track);border:1px solid var(--nav-track-border);box-shadow:inset 0 1px 0 #ffffff0d;backdrop-filter:blur(8px);margin-bottom:22px}
 .hero-badge svg{color:var(--accent)}
-.hero-badge-sep{width:1px;height:12px;background:var(--border-strong)}
+.hero-badge-sep{flex:none;width:1px;height:14px;background:var(--border-strong)}
+.hero-badge-item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.hero-badge-item .live-dot{flex:none}
+.hero-badge-place{gap:5px}
+.hero-badge-place svg{flex:none}
+@media(max-width:400px){.hero-badge-sep{display:none}}
 .hero-copy .eyebrow{display:block}
 .hero-description strong{color:var(--text-soft);font-weight:600}
 .button-glow{position:relative;overflow:hidden;box-shadow:0 10px 32px #7c3aed59,inset 0 1px 0 #ffffff40}
@@ -704,13 +709,12 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .cert-shot{margin:12px}
   .cert-body{padding:4px 20px 22px}
   .hero-copy{padding-top:10px}
-  .hero-badge{font-size:11px;flex-wrap:wrap}
+  .hero-badge{font-size:11px;flex-wrap:wrap;gap:6px 10px}
   .hero-stats div{padding:0 14px}
   .hero-stats dd{font-size:20px}
   .scroll-cue{display:none}
-  /* The portrait sits at the left edge on phones, so the tag (wider than the photo) lines up with the photo's left
-     edge and extends right, rather than being centred and running off the screen */
-  .portrait-tag{left:-4px;bottom:-18px;padding:7px 12px;transform:translateZ(40px)}
+  /* The name tag is centred under the photo; it is only a few pixels wider, which the page padding absorbs */
+  .portrait-tag{bottom:-18px;padding:7px 12px}
   .portrait-tag small{font-size:11px}
   .hud{display:none}
   .glyph{font-size:14px!important}
@@ -723,9 +727,13 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .portrait{height:268px;width:200px}
   .orbit{left:-32px;top:2px;width:264px;height:264px}
   .orbit-two{left:-57px;top:-23px;width:314px;height:314px}
-  .floating-card{position:relative;grid-column:2;grid-row:1;top:auto;right:auto;align-self:start;margin-top:16px;justify-self:center;width:100%;max-width:170px;padding:12px}
+  .floating-card{position:relative;grid-column:2;grid-row:1;top:auto;right:auto;align-self:center;margin-top:0;justify-self:center;width:100%;max-width:170px;padding:12px}
   .floating-card p{font-size:12px}
-  .tech-floater{position:static;grid-column:1/-1;grid-row:2;max-width:none;justify-content:center}
+  /* Chips wrap into a balanced 3 + 2 block instead of a ragged 4 + 1 */
+  .tech-floater{position:static;grid-column:1/-1;grid-row:2;max-width:340px;margin-inline:auto;gap:8px;justify-content:center}
+  /* On a phone the pieces sit close together, so they hold still rather than drifting into each other at their
+     own paces; the orbit rings, the scan line and the spinning border keep the art alive */
+  .portrait-wrap,.floating-card,.tech-floater span{animation:none}
   .lead{font-size:16px}
   #about .about-text p{text-align:left;hyphens:manual}
   /* Code card: lines wrap instead of running off the right edge, and the status bar keeps only the branch so the

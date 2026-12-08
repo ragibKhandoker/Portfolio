@@ -2,6 +2,8 @@
 
 Personal portfolio of Khandoker Md. Ragib Ahsan: data science, machine learning and full-stack projects, certifications and research.
 
+**Live site: [ragib-portfolio-six.vercel.app](https://ragib-portfolio-six.vercel.app)** · API: [ragib-portfolio-api.onrender.com](https://ragib-portfolio-api.onrender.com/api/health)
+
 - **Frontend:** Next.js 15, React 19, TypeScript (`frontend/`)
 - **Backend:** Node.js and Express REST API (`backend/`)
 - **Database:** Supabase (PostgreSQL). Without Supabase configured, the backend falls back to the local JSON files in `backend/src/data/`.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { OrbitRing, runProgress } from './OrbitRing';
 
 const NAME = 'RAGIB AHSAN';
 const MIN_MS = 2200;   // shortest time the intro is shown, so the animation can play out
@@ -32,14 +33,7 @@ function Intro() {
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const min = reduced ? 300 : MIN_MS;
-    const start = performance.now();
-    let ready = false, shown = 0, frame = 0, finishTimer = 0, exitTimer = 0;
-
-    // The ring is drawn from its bottom point, clockwise, as far as the progress. One dot waits at that point and the
-    // other leads the ring's end, so at 100% the ring closes and the two dots meet where they started.
-    // --p is the unrounded progress, so the ring and the dot move smoothly rather than in 1% steps.
-    const el = emblem.current;
+    let ready = false, finishTimer = 0, exitTimer = 0;
 
     const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
     Promise.all([pageLoaded, document.fonts?.ready]).then(() => { ready = true; });
@@ -51,26 +45,19 @@ function Intro() {
       exitTimer = window.setTimeout(() => setPhase('gone'), EXIT_MS);
     }
 
-    // Progress eases toward 90% while loading, then runs to 100% once the page is ready and the minimum time has passed
-    function tick(now: number) {
-      // The first frame's timestamp can be slightly earlier than `start`, so clamp to avoid a negative progress
-      const elapsed = Math.max(0, now - start);
-      const done = (ready && elapsed >= min) || elapsed >= MAX_MS;
-      const target = done ? 100 : 90 * (1 - Math.pow(1 - Math.min(elapsed / min, 1), 2));
-      shown += (target - shown) * (done ? 0.18 : 0.08);
-      if (target - shown < 0.5 && done) shown = 100;
-      setProgress(Math.min(100, Math.max(0, Math.floor(shown))));
-      el?.style.setProperty('--p', Math.min(100, Math.max(0, shown)).toFixed(2));
-      // The ring is closed and the dots have met: flash, then exit
-      if (shown >= 100) {
+    // Runs to 100% once the page is ready and the minimum time has passed; then the ring is closed and the dots have
+    // met, so they flash and the intro exits
+    const stop = runProgress(emblem.current, {
+      minMs: reduced ? 300 : MIN_MS,
+      maxMs: MAX_MS,
+      isReady: () => ready,
+      onFrame: p => setProgress(Math.floor(p)),
+      onDone: () => {
         setPhase('hit');
         finishTimer = window.setTimeout(finish, reduced ? 0 : HIT_MS);
-        return;
       }
-      frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); clearTimeout(finishTimer); clearTimeout(exitTimer); };
+    });
+    return () => { stop(); clearTimeout(finishTimer); clearTimeout(exitTimer); };
   }, []);
 
   if (phase === 'gone') return null;
@@ -79,18 +66,9 @@ function Intro() {
   return <div className={`preloader${phase === 'exit' ? ' exit' : ''}`} role="status" aria-label="Loading portfolio">
     <div className="pl-grid" aria-hidden="true"/>
     <div className="pl-core" aria-hidden="true">
-      <div className={`pl-emblem${phase !== 'loading' ? ' hit' : ''}`} ref={emblem}>
-        <svg className="pl-progress" viewBox="0 0 170 170">
-          <defs><linearGradient id="pl-arc-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="pl-stop-a"/><stop offset="1" className="pl-stop-b"/></linearGradient></defs>
-          <circle className="pl-track" cx="85" cy="85" r="83.5"/>
-          <circle className="pl-arc" cx="85" cy="85" r="83.5" pathLength="100"/>
-        </svg>
-        <span className="pl-ring pl-ring-2"/>
-        <span className="pl-ring pl-ring-3"/>
-        <span className="pl-orbit pl-orbit-2"><i/></span>
-        <span className="pl-orbit"><i/></span>
+      <OrbitRing hit={phase !== 'loading'} ref={emblem}>
         <svg className="pl-mark" viewBox="0 0 120 70"><text x="60" y="52" textAnchor="middle">RA</text></svg>
-      </div>
+      </OrbitRing>
       <p className="pl-name">{NAME.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.5 + i * 0.06}s` }}>{c === ' ' ? ' ' : c}</span>)}</p>
       <p className="pl-role">Data Science · Machine Learning · Full-Stack</p>
       <div className="pl-bar"><span style={{ transform: `scaleX(${progress / 100})` }}/></div>

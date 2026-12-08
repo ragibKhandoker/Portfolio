@@ -18,6 +18,13 @@ export const metadata: Metadata = {
 // Runs before paint so the saved (or system) theme is applied without a flash
 const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){}`;
 
+// A reload always starts on the home page, at the top: from a project page it goes to "/", and on the home page it drops
+// the #section hash (left by the nav links) and the saved scroll position, so the browser does not jump down. Only a
+// reload does this; opening a link to a project page or a section directly still lands there. The browser decides
+// whether to restore the scroll position from the setting of the page being left, so scroll restoration is turned off
+// as the page is left (pagehide); while the page is open, back and forward keep their normal scrolling.
+const reloadHomeScript = `try{addEventListener('pagehide',function(){history.scrollRestoration='manual'});var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){if(location.pathname!=='/'){location.replace('/')}else{if(location.hash)history.replaceState(null,'','/'+location.search);window.scrollTo(0,0)}}}catch(e){}`;
+
 // Form-filling extensions (Edge autofill and some password managers) stamp an fdprocessedid attribute on every button and
 // input before React hydrates, which React reports as a hydration mismatch. This removes the attribute as soon as it
 // appears; the observer's callback runs before React's hydration tasks, so React never sees it.
@@ -25,5 +32,5 @@ const stripExtensionAttrs = `try{var A='fdprocessedid';new MutationObserver(func
 
 // Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable} ${mono.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
+  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable} ${mono.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
 }

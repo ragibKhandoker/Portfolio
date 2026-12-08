@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import portfolioRoutes from './routes/portfolio.js';
 import contactRoutes from './routes/contact.js';
-import { emailEnabled, verifyEmail } from './email.js';
+import { emailEnabled, emailProvider, verifyEmail } from './email.js';
 import { storageMode, checkConnection, supabaseConfigError } from './db.js';
 import { runMigrations } from './migrate.js';
 
@@ -87,12 +87,16 @@ function handlePortInUse() {
 
 async function logEmailStatus() {
   if (!emailEnabled) {
-    console.log('⚠️  Email notifications off (EMAIL_USER / EMAIL_APP_PASSWORD missing): contact messages are only saved.');
+    console.log('⚠️  Email notifications off (set RESEND_API_KEY, or EMAIL_USER + EMAIL_APP_PASSWORD): contact messages are only saved.');
     return;
   }
+  const label = emailProvider === 'resend' ? 'Resend' : 'Gmail SMTP';
   const mail = await verifyEmail();
-  if (mail.ok) console.log(`✅ Gmail connected: contact messages are emailed to ${mail.receiver}`);
-  else console.log(`❌ Gmail login failed: ${mail.reason}. Messages are still saved.`);
+  if (mail.ok) console.log(`✅ ${label} ready: contact messages are emailed to ${mail.receiver}`);
+  else {
+    console.log(`❌ ${label} failed: ${mail.reason}. Messages are still saved.`);
+    if (mail.reason.includes('ETIMEDOUT')) console.log('   SMTP ports look blocked on this host (Render free plan blocks them). Set RESEND_API_KEY to send over HTTPS.');
+  }
 }
 
 async function startServer() {

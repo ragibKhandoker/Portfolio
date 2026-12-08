@@ -42,6 +42,22 @@ cp .env.local.example .env.local   # NEXT_PUBLIC_API_BASE_URL=http://localhost:5
 npm run dev
 ```
 
+## Deployment
+
+| Part | Host | Live URL |
+| --- | --- | --- |
+| Frontend | Vercel | https://ragib-portfolio-six.vercel.app |
+| Backend | Render (free plan) | https://ragib-portfolio-api.onrender.com/api/health |
+| Database | Supabase | |
+
+**Backend on Render.** [`render.yaml`](render.yaml) describes the service: Render dashboard → **New → Blueprint** → pick this repo, then fill in the secret values it asks for (the same ones as `backend/.env`). Pushes to `main` redeploy it. Check `/api/health` afterwards: it should return `"success": true`.
+
+**Frontend on Vercel.** Import the repo with **Root Directory** `frontend`, and set `NEXT_PUBLIC_API_BASE_URL` to the backend URL plus `/api` (`https://ragib-portfolio-api.onrender.com/api`). Then set the backend's `CORS_ORIGIN` to the Vercel URL.
+
+**Email notifications.** Render's free plan blocks the SMTP ports, so Gmail SMTP times out there (`ETIMEDOUT` in the log). On Render, set `RESEND_API_KEY` (from resend.com) and set `CONTACT_RECEIVER_EMAIL` to the email the Resend account was created with. The backend then sends over HTTPS, and Gmail SMTP is only used locally. Contact messages are saved to the database either way.
+
+The free Render plan sleeps after 15 minutes without traffic, so the first request after that takes 30 to 50 seconds.
+
 ## Project structure
 
 ```

@@ -1,0 +1,30 @@
+# Render Blueprint for the backend API (Render dashboard → New → Blueprint → pick this repo).
+# Secrets are marked sync: false, so Render asks for their values when the Blueprint is created.
+services:
+  - type: web
+    name: ragib-portfolio-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Comma-separated frontend origins allowed to call the API (the Vercel URL)
+      - key: CORS_ORIGIN
+        value: https://ragib-portfolio-six.vercel.app
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # Email notifications: Render's free plan blocks SMTP, so Gmail SMTP cannot connect there; Resend sends over HTTPS
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_RECEIVER_EMAIL
+        sync: false

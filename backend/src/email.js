@@ -1,15 +1,23 @@
 import nodemailer from 'nodemailer';
 
-// Gmail SMTP with an App Password (needs 2-Step Verification on the Google account). Credentials come only from
-// backend/.env and are never sent to the browser.
+// Two ways to send the notification. Credentials come only from backend/.env (or the host's environment) and are
+// never sent to the browser.
+// 1. Resend (RESEND_API_KEY): sends over HTTPS, so it works on hosts that block SMTP ports, such as Render's free plan.
+// 2. Gmail SMTP with an App Password (EMAIL_USER + EMAIL_APP_PASSWORD; needs 2-Step Verification on the Google
+//    account). Used when RESEND_API_KEY is not set, e.g. when running locally.
+const resendKey = process.env.RESEND_API_KEY?.trim();
+// Without a verified domain, Resend only sends from onboarding@resend.dev, and only to the Resend account's own email
+const resendFrom = process.env.RESEND_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
 const user = process.env.EMAIL_USER?.trim();
 // Google shows the App Password in groups of four ("abcd efgh ijkl mnop"); the spaces are not part of it
 const pass = process.env.EMAIL_APP_PASSWORD?.replace(/\s+/g, '');
 const receiver = process.env.CONTACT_RECEIVER_EMAIL?.trim() || user;
 
-export const emailEnabled = Boolean(user && pass);
+/** 'resend', 'gmail', or null when email is not configured. */
+export const emailProvider = !receiver ? null : resendKey ? 'resend' : user && pass ? 'gmail' : null;
+export const emailEnabled = Boolean(emailProvider);
 
-const transporter = emailEnabled
+const transporter = emailProvider === 'gmail'
   ? nodemailer.createTransport({
     service: 'gmail',
     auth: { user, pass },
@@ -20,9 +28,13 @@ const transporter = emailEnabled
   })
   : null;
 
-/** Checks the Gmail login once at startup, so a wrong App Password shows up in the server log. */
+/**
+ * Checks the email setup once at startup, so a wrong App Password shows up in the server log. A Resend key is
+ * not checked here (a send-only key cannot call any read endpoint); a bad key shows up as a failed send.
+ */
 export async function verifyEmail() {
-  if (!transporter) return { ok: false, reason: 'EMAIL_USER / EMAIL_APP_PASSWORD not set' };
+  if (emailProvider === 'resend') return { ok: true, receiver };
+  if (!transporter) return { ok: false, reason: 'email not configured' };
   try {
     await transporter.verify();
     return { ok: true, receiver };
@@ -95,14 +107,32 @@ function renderText({ name, email, subject, message }, receivedAt) {
  * Returns 'sent', or 'disabled' when email is not configured; throws when sending fails.
  */
 export async function sendContactNotification(contact, receivedAt = new Date()) {
-  if (!transporter) return 'disabled';
+  if (!emailProvider) return 'disabled';
+  const subject = `New portfolio message from ${contact.name}${contact.subject ? `: ${contact.subject}` : ''}`;
+  const text = renderText(contact, receivedAt);
+  const html = renderHtml(contact, receivedAt);
+
+  if (emailProvider === 'resend') {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: resendFrom, to: [receiver], reply_to: contact.email, subject, text, html }),
+      signal: AbortSignal.timeout(15_000)
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw Object.assign(new Error(`Resend: ${body.message || res.statusText}`), { code: 'ERESEND', responseCode: res.status });
+    }
+    return 'sent';
+  }
+
   await transporter.sendMail({
     from: { name: 'Portfolio Contact', address: user },
     to: receiver,
     replyTo: { name: contact.name, address: contact.email },
-    subject: `New portfolio message from ${contact.name}${contact.subject ? `: ${contact.subject}` : ''}`,
-    text: renderText(contact, receivedAt),
-    html: renderHtml(contact, receivedAt)
+    subject,
+    text,
+    html
   });
   return 'sent';
 }

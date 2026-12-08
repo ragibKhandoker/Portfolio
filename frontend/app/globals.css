@@ -703,8 +703,18 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .cert-nav.prev{grid-row:2;grid-column:1}
   .cert-nav.next{grid-row:2;grid-column:3}
   .cert-dots{grid-row:2;grid-column:2;margin:0}
-  .cert-shot{margin:12px}
-  .cert-body{padding:4px 20px 22px}
+  /* A compact slide, so the whole certificate card fits on one phone screen: a wider, shorter picture (the
+     certificates are landscape) and tighter text */
+  .cert-shot{margin:10px;aspect-ratio:16/10;border-radius:12px}
+  .cert-shot img{padding:6px}
+  .cert-body{padding:2px 18px 18px}
+  .cert-count{margin-bottom:10px;padding:4px 10px;font-size:11px}
+  .cert-issuer{margin-bottom:8px;font-size:10px}
+  .cert-issuer .cert-icon{width:26px;height:26px;border-radius:8px}
+  .cert-body h3{font-size:18px;margin-bottom:8px}
+  .cert-body p{font-size:13.5px;line-height:1.6;margin-bottom:14px}
+  .cert-meta{gap:14px}
+  .cert-meta .pj-btn{padding:9px 15px;font-size:13px}
   .hero-copy{padding-top:10px}
   .hero-badge{font-size:11px;flex-wrap:wrap;gap:6px 10px}
   .hero-stats div{padding:0 14px}

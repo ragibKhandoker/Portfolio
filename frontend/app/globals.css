@@ -68,12 +68,17 @@ html:not(.loaded) body>:not(.preloader) :before,html:not(.loaded) body>:not(.pre
 .pl-ring-1{background:conic-gradient(from 0deg,transparent 0 55%,var(--accent-2) 85%,var(--tech-pulse));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:pl-spin 1.6s linear infinite;filter:drop-shadow(0 0 8px var(--accent-2))}
 .pl-ring-2{inset:16px;border:1.5px dashed var(--accent-line);animation:pl-spin 9s linear infinite reverse}
 .pl-ring-3{inset:32px;border:1px solid var(--border-strong);box-shadow:0 0 40px var(--shadow) inset,0 0 60px var(--shadow);animation:pl-pulse 2.4s ease-in-out infinite}
-/* Each dot is centred on a ring's line. The first one has the same box and spin as .pl-ring-1, so it sits on the
-   arc's leading end (the top of the conic gradient) and gives that end a round cap. The second rides the dashed ring. */
+/* Each dot is centred on the outer arc's line and has the same box as .pl-ring-1. The lead dot turns with the arc, so
+   it sits on the arc's leading end (the top of the conic gradient) and gives that end a round cap. */
 .pl-orbit{position:absolute;inset:0;border-radius:50%;animation:pl-spin 1.6s linear infinite}
-.pl-orbit-2{inset:16px;animation:pl-spin 5s cubic-bezier(.45,.05,.55,.95) infinite reverse}
 .pl-orbit i{position:absolute;top:1.5px;left:50%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:var(--tech-pulse);box-shadow:0 0 12px 3px var(--accent-2)}
-.pl-orbit-2 i{top:.75px;width:6px;height:6px;background:var(--badge-line);box-shadow:0 0 10px 2px var(--badge-line)}
+.pl-orbit-2 i{width:6px;height:6px;background:var(--badge-line);box-shadow:0 0 10px 2px var(--badge-line)}
+/* Intro: Preloader.tsx sets the angles each frame. The lead dot chases the other one, and they touch at 100% */
+.preloader .pl-ring-1,.preloader .pl-orbit{animation:none;transform:rotate(var(--lead,0deg));will-change:transform}
+.preloader .pl-orbit-2{transform:rotate(var(--chased,200deg))}
+.pl-emblem.hit .pl-orbit i{animation:pl-hit .45s cubic-bezier(.22,.7,.25,1) forwards}
+.pl-emblem.hit .pl-ring-1{filter:drop-shadow(0 0 16px var(--tech-pulse));transition:filter .3s}
+@keyframes pl-hit{40%{transform:translate(-50%,-50%) scale(2.6);box-shadow:0 0 26px 10px var(--tech-pulse)}to{transform:translate(-50%,-50%) scale(1.5);box-shadow:0 0 18px 6px var(--accent-2)}}
 @keyframes pl-spin{to{transform:rotate(1turn)}}
 @keyframes pl-pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.05);opacity:1}}
 .pl-mark{position:relative;width:92px;overflow:visible}

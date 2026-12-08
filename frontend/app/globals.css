@@ -468,7 +468,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--top
 .text-link{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
 .pj-wrap{display:flex;flex-direction:column;gap:28px}
 .pj-featured{display:flex;flex-direction:column;gap:28px}
-.pj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 
 /* Card: gradient hairline border, cursor spotlight on the border, soft lift on hover */
 .pj-card{--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;border-radius:22px;padding:1px;isolation:isolate;
@@ -532,7 +532,7 @@ body:before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--top
 .pj-body>p{font-size:13.5px;line-height:1.75;color:var(--muted);margin:0 0 18px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* Links pinned to the bottom of the card, under a hairline */
-.pj-links{display:flex;gap:10px;margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.pj-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
 .pj-btn{flex:1;display:inline-flex;white-space:nowrap;align-items:center;justify-content:center;gap:8px;padding:10px 14px;position:relative;z-index:1;border-radius:11px;font-size:13px;font-weight:600;
   border:1px solid var(--border-strong);color:var(--text);background:var(--surface-2);transition:transform .25s,border-color .25s,box-shadow .25s,background-color .25s}
 .pj-btn .pj-arrow{opacity:.7;transition:transform .25s,opacity .25s}
@@ -656,7 +656,7 @@ a.contact-line:hover>svg{transform:scale(1.12)}
 
 @keyframes menu-in{from{opacity:0;transform:translateY(-8px)}}
 @media(max-width:1050px){
-  .pj-grid{grid-template-columns:repeat(2,1fr)}
+  .pj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pj-feature,.pj-feature.flip{grid-template-columns:1fr}
   .pj-feature.flip .pj-browser{order:0}
   .pj-feature .pj-body,.pj-feature.flip .pj-body{padding:8px 26px 26px}
@@ -687,7 +687,7 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .resume-label{display:none}
   .theme-toggle,.mobile-toggle{width:38px;height:38px}
   .page{padding:56px 0}
-  .hero-inner,.about-grid,.contact-grid,.pj-grid,.research-grid,.form-row,.skill-groups{grid-template-columns:1fr}
+  .hero-inner,.about-grid,.contact-grid,.pj-grid,.research-grid,.form-row,.skill-groups{grid-template-columns:minmax(0,1fr)}
   /* Phones: the slide takes the full width, the arrows sit either side of the dots underneath */
   .cert-carousel{gap:12px 10px}
   .cert-viewport{grid-column:1/-1;grid-row:1}
@@ -703,12 +703,14 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .hero-stats div{padding:0 14px}
   .hero-stats dd{font-size:20px}
   .scroll-cue{display:none}
-  .portrait-tag{bottom:-18px;padding:7px 12px}
+  /* The portrait sits at the left edge on phones, so the tag (wider than the photo) lines up with the photo's left
+     edge and extends right, rather than being centred and running off the screen */
+  .portrait-tag{left:-4px;bottom:-18px;padding:7px 12px;transform:translateZ(40px)}
   .portrait-tag small{font-size:11px}
   .hud{display:none}
   .glyph{font-size:14px!important}
   .hero h1{font-size:54px}
-  /* Phones: the portrait on the left and the quote card beside it, so neither covers the other; the tech chips sit
+  /* Phones: the portrait on the left and the quote card beside it, near its top so the name tag stays clear; the tech chips sit
      in a centred row under the name tag. The orbit rings stay centred on the portrait. */
   .hero-art{height:auto;padding:22px 0 6px}
   .hero-stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:44px 14px;place-items:initial}
@@ -716,7 +718,7 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .portrait{height:268px;width:200px}
   .orbit{left:-32px;top:2px;width:264px;height:264px}
   .orbit-two{left:-57px;top:-23px;width:314px;height:314px}
-  .floating-card{position:relative;grid-column:2;grid-row:1;top:auto;right:auto;align-self:center;justify-self:center;width:100%;max-width:170px;padding:12px}
+  .floating-card{position:relative;grid-column:2;grid-row:1;top:auto;right:auto;align-self:start;margin-top:16px;justify-self:center;width:100%;max-width:170px;padding:12px}
   .floating-card p{font-size:12px}
   .tech-floater{position:static;grid-column:1/-1;grid-row:2;max-width:none;justify-content:center}
   .lead{font-size:16px}
@@ -754,8 +756,17 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .hero-stage{max-width:560px;margin-inline:auto}
 }
 
-/* Small phones (iPhone SE and similar): a smaller portrait leaves room for the quote card beside it */
+/* Narrow phones: the quote card beside the portrait is tall when its text wraps, so its decorative chart is dropped
+   to keep it clear of the name tag */
+@media(max-width:400px){
+  .floating-card .mini-chart{display:none}
+}
+/* Small phones (iPhone SE and similar): a smaller portrait leaves room for the quote card beside it, and the three
+   hero stats share the width equally */
 @media(max-width:380px){
+  .hero-stats{padding:12px 0}
+  .hero-stats div{flex:1 1 0;min-width:0;padding:0 8px}
+  .hero-stats dt{letter-spacing:.2px}
   .hero h1{font-size:46px}
   .portrait{height:220px;width:164px}
   .orbit{left:-28px;top:-12px;width:220px;height:220px}
@@ -763,6 +774,11 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .hero-stage{column-gap:12px}
   .floating-card{padding:10px}
   .floating-card p{font-size:11.5px}
+}
+
+/* The narrowest phones (320px): the stat labels need a little less room to fit their columns */
+@media(max-width:340px){
+  .hero-stats dt{font-size:10px;letter-spacing:0}
 }
 
 /* Snake that follows the mouse (SnakeCursor.tsx): above the page, below the preloader, never blocks clicks */

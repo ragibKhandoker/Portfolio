@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DM_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { BUILD } from './build';
 import Preloader from './Preloader';
 import RouteLoader from './RouteLoader';
 
@@ -36,7 +37,12 @@ const reloadHomeScript = `try{addEventListener('pagehide',function(){history.scr
 // appears; the observer's callback runs before React's hydration tasks, so React never sees it.
 const stripExtensionAttrs = `try{var A='fdprocessedid';new MutationObserver(function(l){for(var i=0;i<l.length;i++){var m=l[i];if(m.attributeName===A)m.target.removeAttribute(A)}}).observe(document.documentElement,{attributes:true,subtree:true,attributeFilter:[A]})}catch(e){}`;
 
+// Phone browsers keep a tab's page in memory and show it again unchanged when the tab is reopened, so a page opened
+// before a deployment would keep showing the old site. Whenever the page is shown again (and once after it loads) it
+// asks /version which deployment is live; if that differs from the one it was built with, it reloads, once per version.
+const updateCheck = `try{var B=${JSON.stringify(BUILD)};if(B!=='dev'){var c=function(){fetch('/version',{cache:'no-store'}).then(function(r){return r.ok?r.text():B}).then(function(v){v=v.trim();if(v&&v!==B&&sessionStorage.getItem('reloaded-for')!==v){sessionStorage.setItem('reloaded-for',v);location.reload()}}).catch(function(){})};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')c()});addEventListener('pageshow',function(e){if(e.persisted)c()});addEventListener('load',function(){setTimeout(c,3000)})}}catch(e){}`;
+
 // Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable}`} data-mono={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
+  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable}`} data-mono={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs + updateCheck }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
 }

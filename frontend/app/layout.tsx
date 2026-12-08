@@ -4,6 +4,7 @@ import './globals.css';
 import { BUILD } from './build';
 import Preloader from './Preloader';
 import RouteLoader from './RouteLoader';
+import CustomCursor from './CustomCursor';
 
 // Fonts are downloaded at build time and served from this site, so no render-blocking request to Google Fonts.
 // globals.css uses them through these CSS variables.
@@ -44,5 +45,5 @@ const updateCheck = `try{var B=${JSON.stringify(BUILD)};if(B!=='dev'){var c=func
 
 // Extensions such as Grammarly also add attributes to <html> and <body>; suppressHydrationWarning ignores those there.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable}`} data-mono={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs + updateCheck }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}</body></html>;
+  return <html lang="en" className={`${dmSans.variable} ${grotesk.variable}`} data-mono={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: reloadHomeScript + themeScript + stripExtensionAttrs + updateCheck }}/></head><body suppressHydrationWarning><Preloader/><RouteLoader/>{children}<CustomCursor/></body></html>;
 }

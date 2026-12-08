@@ -863,3 +863,32 @@ a.contact-line:hover>svg{transform:scale(1.12)}
   .pd-stats b{font-size:21px}
   .pd-brand-name{display:none}
 }
+
+/* ===== Custom cursor (CustomCursor.tsx) =====
+   cc-on is added only on mouse devices once the script runs, so without it the normal cursor stays. Text fields keep
+   the normal text cursor. Above everything, including the preloader, and never blocks clicks. */
+html.cc-on,html.cc-on *{cursor:none!important}
+html.cc-on :is(input:not([type=submit],[type=button],[type=checkbox],[type=radio],[type=range]),textarea,[contenteditable=true]){cursor:text!important}
+.cc-dot,.cc-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform}
+html.cc-on .cc-dot,html.cc-on .cc-ring{display:block}
+.cc-dot,.cc-ring{display:none}
+.cc-dot{width:6px;height:6px;background:var(--accent);box-shadow:0 0 10px var(--accent),0 0 2px var(--accent);transition:opacity .25s,width .25s,height .25s}
+.cc-ring{width:34px;height:34px;border:1.5px solid color-mix(in srgb,var(--accent) 70%,transparent);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%);
+  box-shadow:0 0 18px -4px color-mix(in srgb,var(--accent) 60%,transparent);
+  transition:opacity .3s,background-color .3s,border-color .3s,border-width .3s,box-shadow .3s}
+html.cc-visible .cc-dot,html.cc-visible .cc-ring{opacity:1}
+/* Over a link or button: the ring fills with a soft glow and the dot shrinks into it */
+html.cc-hover .cc-ring{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);
+  box-shadow:0 0 26px -2px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 30%,transparent)}
+html.cc-hover .cc-dot{opacity:.9;box-shadow:0 0 14px 2px var(--accent)}
+html.cc-down .cc-ring{border-width:2.5px;background:color-mix(in srgb,var(--accent) 26%,transparent)}
+/* In a text field the custom cursor steps aside */
+html.cc-text .cc-dot,html.cc-text .cc-ring{opacity:0}
+/* Click: ripple and sparks */
+.cc-burst{position:fixed;width:0;height:0;pointer-events:none;z-index:2147482999}
+.cc-ripple{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);animation:cc-ripple .6s cubic-bezier(.2,.7,.3,1) forwards}
+.cc-burst b{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:cc-spark .55s cubic-bezier(.15,.8,.3,1) forwards}
+.cc-burst b:nth-child(odd){background:var(--badge-line);box-shadow:0 0 8px var(--badge-line)}
+@keyframes cc-ripple{from{transform:scale(.3);opacity:.9}to{transform:scale(1.6);opacity:0}}
+@keyframes cc-spark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}

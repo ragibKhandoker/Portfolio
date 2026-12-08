@@ -33,7 +33,7 @@ function validateContact(body) {
   if (contact.name.length < 2 || contact.name.length > 100) return { error: 'Name must be between 2 and 100 characters.' };
   if (!EMAIL_RE.test(contact.email) || contact.email.length > 254) return { error: 'Please enter a valid email address.' };
   if (contact.subject.length > 200) return { error: 'Subject must be 200 characters or fewer.' };
-  if (contact.message.length < 10 || contact.message.length > 5000) return { error: 'Message must be between 10 and 5000 characters.' };
+  if (contact.message.length < 10 || contact.message.length > 270) return { error: 'Message must be between 10 and 270 characters.' };
   return { contact };
 }
 
